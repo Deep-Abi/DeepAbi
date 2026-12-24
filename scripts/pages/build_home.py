@@ -13,10 +13,16 @@ if WEBSITE_ONLY_MODE:
               "Landing Page Development", "Portfolio Websites", "Website Maintenance",
               "Search Engine Optimization", "Website Performance Optimization"]
 else:
-    _knows = ["Website Development", "Web Application Development",
-              "Mobile Application Development", "Desktop Application Development",
-              "Custom Software Development", "SaaS Product Development",
-              "AI and Business Automation", "Software Maintenance and Support"]
+    # Mirrors the eight public service categories in SERVICE_REGISTRY, so the
+    # structured data describes exactly what the Services menu offers - no
+    # more (nothing hidden is advertised) and no less (e-commerce, Android and
+    # cloud were previously missing here while being public on the site).
+    _knows = ["Website Development", "E-commerce Website Development",
+              "Custom Business Software", "Web Application Development",
+              "Android Application Development", "SaaS Product Development",
+              "AI and Business Automation", "Software Integrations",
+              "Legacy Software Modernisation", "Cloud Hosting",
+              "Software Maintenance and Support"]
 # Indented to sit cleanly inside the surrounding JSON-LD block.
 KNOWS_ABOUT = _json.dumps(_knows, indent=2).replace('\n', '\n  ')
 
@@ -30,9 +36,12 @@ if WEBSITE_ONLY_MODE:
                        "building business, corporate, landing page and portfolio websites, "
                        "with website maintenance, SEO and performance optimisation.")
 else:
-    ORG_DESCRIPTION = ("DeepAbi Innovations is a software development company in Chennai "
-                       "building websites, web and mobile applications, desktop and custom "
-                       "software, SaaS products, AI automation and software maintenance.")
+    ORG_DESCRIPTION = ("DeepAbi Innovations is a software and IT solutions company in "
+                       "Chennai. We build business websites and e-commerce stores, custom "
+                       "business software, web and Android applications, and SaaS products; "
+                       "we automate repetitive work with AI, connect and modernise the "
+                       "systems a company already runs, and keep everything running "
+                       "afterwards with cloud hosting, maintenance and support.")
 
 SCHEMA = '''<script type="application/ld+json">
 {
@@ -63,7 +72,7 @@ SCHEMA = '''<script type="application/ld+json">
   ],
   "knowsAbout": __KNOWS_ABOUT__,
   "email": "hello@deepabi.com",
-  "telephone": ["+918946097125", "+919025548401"],
+  "telephone": ["+918946097125", "+919344597125"],
   "sameAs": [
     "https://www.instagram.com/deepabi_innovations/",
     "https://www.facebook.com/profile.php?id=61593491164948"
@@ -84,25 +93,22 @@ SCHEMA = SCHEMA.replace('__ORG_DESCRIPTION__', ORG_DESCRIPTION)
 
 # The home hero is the largest paint on the site.
 #
-# AVIF used to be skipped here on the grounds that its encode was 166KB against
-# 73KB for the JPEG. That is no longer true of the files on disk: the AVIF was
-# regenerated at some point and now measures 64.6KB against 168.7KB for the
-# WebP, at the same 800x1200 size and with the same transparent canvas (73.2%
-# of the canvas transparent in both; opaque content occupies the same rows).
-# It decodes cleanly in Chromium and renders at an identical size, so AVIF is
-# now offered first and the hero's largest image drops by ~104KB.
+# The hero artwork is deepabi-globe: a transparent-background night-Earth
+# illustration. Formats on disk and the order served:
+#   AVIF 1672x941, 273KB  ->  WebP 1672x941, 256KB  ->  PNG 1280x720, 255KB
+# The two large derivatives are 1.7768:1 and the PNG fallback 1.7778:1 - the
+# same picture to within 0.05% - so whichever one a browser picks fills the
+# reserved box identically. All three keep the alpha channel, which the hero's
+# layout depends on: the artwork sits straight on the navy with no card, frame
+# or shadow behind it.
 #
-# "jpg" stays skipped, so the <img> falls back to the PNG. The three
-# derivatives are not interchangeable for this image: the WebP and the PNG are
-# both 800x1200 (2:3) with a transparent background, while the JPEG is
-# 1200x1100 - a different crop, a different aspect ratio and an opaque blue
-# background. Any browser that fell through to the JPEG would have rendered a
-# differently shaped, opaque picture inside a box reserved at 2:3, and the
-# hero's stacked layout further assumes the transparent canvas. The PNG matches
-# the WebP exactly, so the fallback is consistent with what modern browsers
-# actually load. Replace the JPEG with a matching 2:3 export to re-enable it.
-#
-# Order served: AVIF (64.6KB) -> WebP (168.7KB) -> PNG fallback (677KB).
+# "jpg" stays skipped as a guard rather than a fix: there is no JPEG derivative
+# of this image today, and picture() would otherwise prefer one for the <img>
+# fallback the moment a flattened export appeared in assets/images/home/jpg/.
+# An opaque JPEG would print a blue rectangle behind the globe and, if its crop
+# differed, would not line up with the clipping that css/pages/home.css applies.
+# Drop HERO_SKIP only alongside a JPEG that matches the AVIF crop AND keeps a
+# transparent background - which JPEG cannot - so in practice it stays.
 HERO_SKIP = ("jpg",)
 
 # ---------------------------------------------------------------------------
@@ -124,47 +130,33 @@ HERO_SKIP = ("jpg",)
 # The section around it is unaffected - its heading, lede and the Responsive
 # Website Design block below are all independent of the showcase, so removing
 # the element removes its box and its margins with it and leaves no gap.
-SHOW_DEVICE_SHOWCASE = not WEBSITE_ONLY_MODE
-
-DEVICE_SHOWCASE = f'''      <!-- Declared 640x427 is correct here: the assets are 1200x800 (desktop)
-           and 1200x801 (tablet, mobile), so the declared ratio 1.4988 matches
-           the real 1.5 to within 0.08%. The frames also set their own width and
-           height in CSS with object-fit:cover, so these attributes have no
-           layout effect either way. Left as they are. -->
-      <div class="device-stack device-stack-large" id="deviceStack" data-reveal="scale" role="group" aria-label="Showcase cycling through desktop, tablet, and mobile presentations of the DeepAbi brand" aria-live="off">
-        <div class="device-stack-card" data-role="desktop">
-          <div class="device-stack-frame">
-            {picture("deepabi-desktop", "DeepAbi website showcased on a desktop display", 640, 427, "assets/images/home")}
-          </div>
-          <span class="device-stack-label"><i class="fa-solid fa-desktop" aria-hidden="true"></i> Desktop</span>
-        </div>
-        <div class="device-stack-card" data-role="tablet">
-          <div class="device-stack-frame">
-            {picture("deepabi-tablet", "DeepAbi website showcased on a tablet display", 640, 427, "assets/images/home")}
-          </div>
-          <span class="device-stack-label"><i class="fa-solid fa-tablet-screen-button" aria-hidden="true"></i> Tablet</span>
-        </div>
-        <div class="device-stack-card" data-role="mobile">
-          <div class="device-stack-frame">
-            {picture("deepabi-mobile", "DeepAbi website showcased on a mobile display", 640, 427, "assets/images/home")}
-          </div>
-          <span class="device-stack-label"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Mobile</span>
-        </div>
-      </div>
-'''
-
-device_showcase = DEVICE_SHOWCASE if SHOW_DEVICE_SHOWCASE else ""
-
 WHAT_WE_BUILD = [
-    ("fa-solid fa-window-maximize", "Website Development", "Professional websites for businesses, companies and brands — from landing pages and portfolios to complete corporate websites.", "website-development"),
-    ("fa-solid fa-table-columns", "Web Applications", "Interactive web-based applications, dashboards, portals and business systems built around real operational needs.", "web-applications"),
-    ("fa-solid fa-mobile-screen", "Mobile Applications", "Custom mobile applications designed around business requirements, user experiences and digital services.", "mobile-applications"),
-    ("fa-solid fa-desktop", "Desktop Applications", "Purpose-built desktop software and internal tools for business operations, productivity and specialized workflows.", "desktop-applications"),
-    ("fa-solid fa-code", "Custom Software", "Tailored software solutions designed around unique business processes, requirements and operational challenges.", "custom-software"),
-    ("fa-solid fa-cloud", "SaaS Products", "Cloud-based software products and platforms designed for accessible, scalable and ongoing digital services.", "saas-products"),
-    ("fa-solid fa-robot", "AI &amp; Automation", "AI-powered solutions and workflow automation designed to reduce repetitive work and improve business efficiency.", "ai-automation"),
-    ("fa-solid fa-screwdriver-wrench", "Software Maintenance", "Ongoing software support, improvements, optimization and maintenance to keep digital products reliable and evolving.", "software-maintenance"),
+    ("fa-solid fa-window-maximize", "Website Development &amp; E-commerce",
+     "Business, corporate and brand websites, plus online stores with product pages, carts and checkout &mdash; built to load fast and read well on a phone.",
+     "website-development"),
+    ("fa-solid fa-code", "Custom Business Software",
+     "Systems built around how your business actually works, for the jobs where no off-the-shelf product fits the way your team runs.",
+     "custom-software"),
+    ("fa-solid fa-mobile-screen", "Application Development",
+     "Applications your team and customers log into and work inside &mdash; in the browser, and on Android for the people who are away from a desk.",
+     "web-applications"),
+    ("fa-solid fa-cubes", "SaaS &amp; Product Development",
+     "Software as a Service: a product customers subscribe to rather than buy once, with sign-up, separate workspaces per customer, plans and billing.",
+     "saas-products"),
+    ("fa-solid fa-robot", "AI &amp; Automation",
+     "Automate the repetitive steps in your day &mdash; data entry, document handling, routing and routine reporting &mdash; with a person still reviewing what matters.",
+     "ai-automation"),
+    ("fa-solid fa-diagram-project", "Integration &amp; Modernisation",
+     "Connect the tools you already pay for so a record is entered once, and improve software you already own rather than replacing it by default.",
+     "integrations"),
+    ("fa-solid fa-cloud", "Cloud &amp; Maintenance",
+     "Hosting, deployment, security and dependency updates, performance work and small improvements after launch &mdash; including for software somebody else built.",
+     "software-maintenance"),
+    ("fa-solid fa-handshake-angle", "Complete IT Services",
+     "One partner across everything IT: advice and scoping, design, build, quality checks, and running the systems day to day once they are live.",
+     "complete-it-services"),
 ]
+
 
 
 def build_card(icon, title, desc, anchor, href=None):
@@ -172,11 +164,16 @@ def build_card(icon, title, desc, anchor, href=None):
     dedicated page. anchor=None falls back to the Services overview."""
     if href is None:
         href = f"service-{anchor}.html" if anchor else "services.html"
-    return f'''<div class="wwb-card" data-reveal>
+    # href="" means this category has no page yet. Rather than link somewhere
+    # misleading, the card renders without the "Learn more" action.
+    more = ('' if href == '' else
+            f'\n        <a href="{href}" class="wwb-more">Learn more '
+            f'<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>')
+    extra = ' wwb-card-nolink' if href == '' else ''
+    return f'''<div class="wwb-card{extra}" data-reveal>
         <div class="wwb-icon"><i class="{icon}" aria-hidden="true"></i></div>
         <h3>{title}</h3>
-        <p>{desc}</p>
-        <a href="{href}" class="wwb-more">Learn more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <p>{desc}</p>{more}
       </div>'''
 
 
@@ -191,27 +188,17 @@ if WEBSITE_ONLY_MODE:
     wwb_lede = ("Professional websites for businesses, brands and organizations &mdash; built to "
                 "load fast, read well on a phone and make getting in touch obvious.")
 else:
-    _visible = [c for c in WHAT_WE_BUILD if c[3] in PUBLIC_SERVICE_SLUGS]
-    wwb_cards_html = "\n      ".join(build_card(*c) for c in _visible)
-    wwb_lede = ("From professional websites to custom software, DeepAbi builds digital solutions "
-                "designed around real business needs.")
+    # Every agreed category is shown. A category whose slug has no public page
+    # (none at present) is rendered without a link rather
+    # than pointed at an unrelated page.
+    _visible = [c for c in WHAT_WE_BUILD
+                if c[3] is None or c[3] in PUBLIC_SERVICE_SLUGS]
+    wwb_cards_html = "\n      ".join(
+        build_card(c[0], c[1], c[2], c[3], href=("" if c[3] is None else None))
+        for c in _visible)
+    wwb_lede = ("We build new systems, connect the tools you already run, improve software "
+                "you already own, and keep all of it working after launch.")
 
-RESPONSIVE_FEATURES = [
-    ("fa-solid fa-mobile-screen-button", "Mobile-First Layouts", "Designed for the smallest screen first, then scaled up with intention."),
-    ("fa-solid fa-text-height", "Fluid Typography", "Type scales smoothly across breakpoints instead of jumping at fixed sizes."),
-    ("fa-solid fa-hand-pointer", "Touch-Friendly UI", "Tap targets, spacing, and gestures built for real fingers, not just a mouse."),
-    ("fa-solid fa-display", "Cross-Device QA", "Every build is checked on real desktop, tablet, and mobile viewports before launch."),
-]
-
-
-def responsive_feature(icon, title, desc):
-    return f'''<div class="rf-item">
-        <div class="rf-icon"><i class="{icon}" aria-hidden="true"></i></div>
-        <div class="rf-text"><h3>{title}</h3><p>{desc}</p></div>
-      </div>'''
-
-
-rf_html = "\n        ".join(responsive_feature(*f) for f in RESPONSIVE_FEATURES)
 
 
 def testimonial_slide(active, avatar, alt, quote, name, role):
@@ -282,22 +269,140 @@ else:
 # Visible hero copy, the H1 and the meta description describe what is actually
 # on offer. All three revert with the registry flags.
 if WEBSITE_ONLY_MODE:
-    hero_heading = "Websites Built Around Your Business"
-    hero_sub = ("We build modern, scalable websites &mdash; from a single landing page to a "
-                "complete corporate site &mdash; designed to load fast, read well on a phone "
-                "and bring you enquiries.")
+    # The headline is authored as the lines it is meant to set in, not as one
+    # string: css/pages/home.css shows each span as a block above 600px, so the
+    # desktop break points are deliberate rather than whatever the column width
+    # happens to produce, and inline below it so narrow screens wrap naturally.
+    # The whitespace between the spans keeps the accessible name a single
+    # sentence.
+    hero_heading_lines = ["AI-Powered Solutions", "Built Around", "Your Business"]
+    hero_sub = "Websites. Intelligent applications. Automation."
+    hero_eyebrow = "Welcome to DeepAbi"
+    hero_tagline = "Built Around Your Business"
     seo_desc = ("DeepAbi Innovations builds business, corporate, landing page and portfolio "
                 "websites for businesses in Mogappair and across Chennai, with maintenance, "
                 "SEO and performance support.")
     seo_title = "DeepAbi Innovations | Website Development Company in Chennai"
 else:
-    hero_heading = "Building Intelligent Digital Solutions"
-    seo_title = "DeepAbi Innovations | Software Development Company in Chennai"
-    hero_sub = ("We build modern, scalable and intelligent digital products &mdash; from custom "
-                "website development to enterprise web applications &mdash; that help businesses "
-                "grow faster.")
-    seo_desc = ("DeepAbi Innovations builds websites, web and mobile apps, custom software, SaaS "
-                "and automation solutions for businesses in Mogappair and across Chennai.")
+    # Exactly two headline lines on desktop. "Built Around Your Business" is no
+    # longer part of the <h1>: it is a separate, smaller supporting line below
+    # it, carrying the gold-to-violet gradient and the typing reveal.
+    hero_heading_lines = ["AI Solutions &amp;", "Custom Software"]
+    hero_tagline = "Built Around Your Business"
+    hero_eyebrow = "Welcome to DeepAbi"
+    hero_sub = "Websites, Android apps and AI automation for your business."
+    seo_title = "DeepAbi Innovations | Software, Web &amp; AI Company in Chennai"
+    seo_desc = ("Business websites and e-commerce, custom software, web and Android apps, "
+                "SaaS, AI automation and integrations — built and maintained in Chennai "
+                "by DeepAbi Innovations.")
+
+# Line 1 stays white; line 2 carries the ice-blue-to-cyan gradient.
+hero_heading_html = "\n          ".join(
+    f'<span class="hero-hl{" hero-hl-grad" if i else ""}">{line}</span>'
+    for i, line in enumerate(hero_heading_lines)
+)
+
+# The mission/vision cards are no longer shown on the home page. The markup is
+# kept verbatim rather than deleted: the wording is the company's own and the
+# same two headlines appear on about.html, so this is a visibility decision,
+# not a content one. Flip this back to True to restore the band exactly as it
+# was - css/pages/home.css still carries its .mv-band rules.
+SHOW_HOME_MISSION_VISION = True
+
+MISSION_VISION_SECTION = f'''
+  <!-- ============ MISSION / VISION ============ -->
+  <!-- These two cards used to sit inside the hero, below the headline and the
+       globe, which made the hero band carry two unrelated jobs and left the
+       illustration running into the cards. They are now their own section with
+       their own vertical rhythm. The markup, the copy and the card classes are
+       unchanged - only the wrapper around them is new. The navy background
+       continues from the hero so the two bands still read as one dark top to
+       the page. -->
+  <section class="mv-band" id="mission-vision">
+    <div class="container">
+      <div class="hero-mv-grid">
+        <div class="hero-mv-card">
+          <div class="hero-mv-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></div>
+          <span class="hero-mv-label">Mission</span>
+          <h2 class="hero-mv-title">{MISSION}</h2>
+          <p>{MISSION_DETAIL}</p>
+        </div>
+        <div class="hero-mv-card">
+          <div class="hero-mv-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
+          <span class="hero-mv-label">Vision</span>
+          <h2 class="hero-mv-title">{VISION_HEADLINE}</h2>
+          <p>{VISION_DETAIL}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+'''
+
+mission_vision_section = MISSION_VISION_SECTION if SHOW_HOME_MISSION_VISION else ""
+
+# ---------------------------------------------------------------------------
+# Section C: business problems we solve.
+#
+# These are EXAMPLE situations, deliberately worded as patterns rather than as
+# work already delivered for a named client. Each one names the group that
+# addresses it, so the section connects a reader's own symptom to a service
+# instead of repeating the service descriptions from section B.
+# ---------------------------------------------------------------------------
+BUSINESS_PROBLEMS = [
+    ("fa-solid fa-keyboard", "The same details get typed in twice",
+     "An enquiry arrives, then someone re-enters it into a spreadsheet, and again into an invoice.",
+     "AI &amp; Business Automation", "service-ai-automation.html"),
+    ("fa-solid fa-link-slash", "Tools do not talk, so records drift apart",
+     "The same customer exists in three systems under three slightly different names.",
+     "Integrations &amp; Modernisation", "service-integrations.html"),
+    ("fa-solid fa-comments", "Approvals live in scattered messages",
+     "A request is approved in a chat thread, and nobody can find who agreed to what, or when.",
+     "Custom Business Software", "service-custom-software.html"),
+    ("fa-solid fa-table-list", "Reports are assembled by hand",
+     "Someone spends the first morning of every week copying figures into the same summary.",
+     "AI &amp; Business Automation", "service-ai-automation.html"),
+    ("fa-solid fa-file-invoice", "Documents are processed one at a time",
+     "Invoices, forms or delivery notes are read and retyped because nothing extracts them.",
+     "AI &amp; Business Automation", "service-ai-automation.html"),
+    ("fa-solid fa-screwdriver-wrench", "Existing software needs fixes or new features",
+     "Something built a while ago still works, but has become slow to change or risky to touch.",
+     "Maintenance &amp; Support", "service-software-maintenance.html"),
+]
+
+problems_html = "\n        ".join(
+    f'''<div class="prob-item" data-reveal>
+          <div class="prob-icon"><i class="{icon}" aria-hidden="true"></i></div>
+          <div class="prob-body">
+            <h3>{title}</h3>
+            <p>{desc}</p>
+            <a class="prob-link" href="{href}">{service} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </div>'''
+    for icon, title, desc, service, href in BUSINESS_PROBLEMS)
+
+# ---------------------------------------------------------------------------
+# Section F: maintenance and ongoing support.
+#
+# Deliberately scoped: it says what maintenance covers and where it stops, so
+# it does not read as unlimited support. Response times are not stated here
+# because none has been agreed as a published commitment.
+# ---------------------------------------------------------------------------
+MAINTENANCE_POINTS = [
+    ("fa-solid fa-bug", "Bug fixes and troubleshooting", "Reported faults reproduced and traced to the cause, not patched at the surface."),
+    ("fa-solid fa-rotate", "Dependency and compatibility updates", "Browsers, devices and the libraries underneath your software all keep moving."),
+    ("fa-solid fa-gauge-high", "Performance improvements", "A system that was quick with a thousand records is not automatically quick with a hundred thousand."),
+    ("fa-solid fa-heart-pulse", "Monitoring and backup checks", "Where monitoring and backups are part of the agreed arrangement, they are verified rather than assumed."),
+    ("fa-solid fa-circle-plus", "Small enhancements", "The extra field everyone keeps asking for, or the screen that takes three clicks too many."),
+    ("fa-solid fa-clipboard-check", "Assessment of software built elsewhere", "We take on other people's software where the code is in a reviewable state &mdash; starting with an assessment, not a promise."),
+]
+
+maintenance_html = "\n        ".join(
+    f'''<div class="rf-item" data-reveal>
+          <div class="rf-icon"><i class="{icon}" aria-hidden="true"></i></div>
+          <h4>{title}</h4>
+          <p>{desc}</p>
+        </div>'''
+    for icon, title, desc in MAINTENANCE_POINTS)
 
 body = f'''
   <!-- ============ HERO ============ -->
@@ -317,61 +422,48 @@ body = f'''
            -> 2904ms at 1440px on a throttled connection). Below the fold the
            reveal costs nothing and is left exactly as it was. -->
       <div class="hero-content">
-        <span class="eyebrow gold"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> {TAGLINE_PRIMARY}</span>
-        <!-- The heading text ships in the markup, so it is complete and readable
-             with no JavaScript and under reduced motion. js/pages/home.js reads
-             it from the DOM and retypes it, so the two can never drift apart.
-             The caret is an empty span drawn entirely in CSS: it holds no text
-             node and no generated content, so it stays out of the accessible
-             heading name and out of the page's text. -->
-        <h1 class="typing-heading">
-          <!-- Space reserver. Holds the complete heading so the <h1> always occupies
-               the height of the finished line-wrap, whatever the typing animation is
-               showing at that instant. It is a real text node, so it re-wraps with the
-               viewport, with the font once it loads, and with browser zoom - there is no
-               fixed height anywhere and nothing can be clipped. It is hidden with
-               visibility, which keeps it out of the rendered page, out of the
-               accessibility tree and out of the page's text, so the heading a visitor or
-               a screen reader gets is still a single complete one. The inline
-               visibility is a safety net: if css/pages/home.css ever fails to load, the
-               reserver stays hidden instead of printing the heading twice. -->
-          <span class="typing-reserve" aria-hidden="true" style="visibility:hidden">{hero_heading}</span>
-          <span class="typing-live"><span id="typingTarget" class="grad-text">{hero_heading}</span><span class="typing-cursor" aria-hidden="true"></span></span>
+        <p class="hero-eyebrow">{hero_eyebrow}</p>
+        <h1 class="hero-heading">
+          {hero_heading_html}
         </h1>
+        <!-- The complete phrase ships in .tag-text, so it is readable with
+             JavaScript off and under reduced motion. The looping animation
+             marks .tag-text aria-hidden and moves the accessible text to a
+             single visually hidden copy, so a screen reader announces the
+             phrase once rather than on every loop. -->
+        <p class="hero-tagline" id="heroTagline"><span class="tag-text">{hero_tagline}</span></p>
         <p class="hero-sub">{hero_sub}</p>
 
         <div class="hero-actions">
-          <a href="contact.html" class="btn btn-accent">Start Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="contact.html" class="btn btn-accent">Discuss Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="services.html" class="btn btn-secondary">Explore Services</a>
         </div>
       </div>
 
       <div class="hero-visual" id="heroParallax">
-        <div class="hero-visual-glow" aria-hidden="true"></div>
+        <!-- Hero device illustration. AVIF and WebP are 1448x1086 and the PNG
+             fallback 1280x960 - both exactly 4:3, so no derivative is
+             stretched. The width/height attributes carry the PNG's own pixel
+             size to reserve the right box before the image arrives. The file
+             is transparent and composites straight onto the hero's navy, so
+             no mask, crop or fade is applied. eager=True keeps it out of the
+             lazy-load batch: this is the hero image. -->
         {picture(
-            "deepabi-concept",
-            "Premium illustration of the DeepAbi brand concept, symbolizing economic empowerment and ambition through connected innovation and growth",
-            800, 1200, "assets/images/home", css_class="hero-illustration-img", eager=True,
-            skip_formats=HERO_SKIP
+            "deepabi-hero-transparent",
+            "A desktop monitor, tablet and phone showing DeepAbi business software, with an AI Assistant badge",
+            1280, 960, "assets/images/home", css_class="hero-art", eager=True
         )}
       </div>
-    </div>
-
-    <div class="container">
-      <div class="hero-mv-grid">
-        <div class="hero-mv-card">
-          <div class="hero-mv-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></div>
-          <span class="hero-mv-label">Mission</span>
-          <h2 class="hero-mv-title">{MISSION}</h2>
-          <p>{MISSION_DETAIL}</p>
-        </div>
-        <div class="hero-mv-card">
-          <div class="hero-mv-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <span class="hero-mv-label">Vision</span>
-          <h2 class="hero-mv-title">{VISION_HEADLINE}</h2>
-          <p>{VISION_DETAIL}</p>
-        </div>
-      </div>
+      <ul class="hero-benefits">
+        <li class="hb-card"><i class="fa-solid fa-laptop-code hb-icon" aria-hidden="true"></i>
+          <div><h2 class="hb-title">Thoughtful Design</h2><p>Clean, user-focused experiences that work.</p></div></li>
+        <li class="hb-card"><i class="fa-solid fa-layer-group hb-icon" aria-hidden="true"></i>
+          <div><h2 class="hb-title">Connected Systems</h2><p>Web, mobile and business tools that work together.</p></div></li>
+        <li class="hb-card"><i class="fa-solid fa-chart-simple hb-icon" aria-hidden="true"></i>
+          <div><h2 class="hb-title">Built to Scale</h2><p>Reliable, secure and ready for growth.</p></div></li>
+        <li class="hb-card"><i class="fa-solid fa-headset hb-icon" aria-hidden="true"></i>
+          <div><h2 class="hb-title">Ongoing Support</h2><p>Real help, updates and long-term care.</p></div></li>
+      </ul>
     </div>
 
     <!-- The hero statistics strip was removed here. It animated four counters -
@@ -383,10 +475,6 @@ body = f'''
          `.stat-item` blocks, each holding a `span.counter[data-target]`
          animated by initCounters() in js/common.js. -->
 
-    <a href="#what-we-build" class="scroll-indicator" aria-label="Scroll to explore">
-      <span>Scroll</span>
-      <span class="mouse"></span>
-    </a>
   </section>
 
   <!-- ============ WHAT WE BUILD ============ -->
@@ -403,41 +491,62 @@ body = f'''
     </div>
   </section>
 
-  <!-- ============ RESPONSIVE DESIGN SHOWCASE ("Built & Tested Across All Devices") ============ -->
-  <section class="section section-alt">
+  <!-- ============ BUSINESS PROBLEMS (C) ============ -->
+  <section class="section section-alt" id="problems">
     <div class="container">
       <div class="section-head center" data-reveal>
-        <!-- <span class="eyebrow gold">Built &amp; Tested Across All Devices</span> -->
-        <h2>Built &amp; Tested Across All Devices</h2>
-        <p style="margin:0 auto;">Our websites are carefully designed, tested and optimized across desktop, laptop, tablet and mobile devices to deliver a seamless user experience on every screen.</p>
+        <h2>Problems This Work Solves</h2>
+        <p style="margin:0 auto;">Common situations we are asked about. These are example use cases, not completed customer projects.</p>
       </div>
-
-{device_showcase}
-      <div class="responsive-content" data-reveal>
-        <h3 class="responsive-heading">Responsive Website Design</h3>
-        <p class="responsive-lede">Whether a visitor lands on a 27-inch monitor or a five-inch phone, the experience is built once and tested everywhere — not bolted on after the fact.</p>
-        <div class="rf-grid">
-        {rf_html}
-        </div>
+      <div class="prob-grid">
+        {problems_html}
       </div>
     </div>
   </section>
 
+  <!-- ============ FEATURED PROJECT ============ -->
+  <section class="section" id="featured-project">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Our Success Stories</h2>
+        <p>A commercial website built around products and customer enquiries.</p>
+      </div>
+      <div class="featured-project" data-reveal>
+        <div class="featured-visual">
+          {picture("featured-cardsession-platform", "Screenshot of the commercial hardware and industrial supply website home page", 640, 446, "assets/images/projects")}
+          <span class="featured-badge" aria-hidden="true"><i class="fa-solid fa-window-maximize"></i></span>
+        </div>
+        <div class="featured-copy">
+          <span class="featured-kicker">Website Development</span>
+          <h3 class="featured-title">Commercial Hardware &amp; Industrial Supply</h3>
+          <p class="featured-desc">A corporate website bringing product categories, business information and customer enquiries together.</p>
+          <ul class="featured-list">
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Responsive design</li>
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Product showcase</li>
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Business information</li>
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Enquiry integration</li>
+          </ul>
+          <a href="projects.html#delivered-client-work" class="btn btn-violet">View Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+{testimonials_section}
   <!-- ============ WHY DEEPABI ============ -->
   <section class="section" id="why-deepabi">
     <div class="container">
       <div class="section-head center" data-reveal>
         <!-- <span class="eyebrow">Why Choose Us</span> -->
         <h2>Why DeepAbi</h2>
-        <p style="margin:0 auto;">DeepAbi is a professional website development and software company built around reliability, transparency, and measurable results.</p>
+        <p style="margin:0 auto;">An AI, custom software and IT solutions company built around reliability, transparency and work you can actually verify.</p>
       </div>
       <div class="grid-3">
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div><h3>Fast, Disciplined Delivery</h3><p>Clear timelines and structured sprints mean your custom website development project ships on schedule.</p></div>
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3>Secure by Design</h3><p>Security and best practices are built in from the first commit, not bolted on afterward.</p></div>
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></div><h3>Scalable Architecture</h3><p>From small business website to enterprise website, systems are designed to grow without a rebuild.</p></div>
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i></div><h3>SEO-First Foundations</h3><p>Every build follows technical SEO best practices from day one, so search engines can find you.</p></div>
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></div><h3>Long-Term Partnership</h3><p>We stay involved after launch with website maintenance, monitoring, and a direct line to our team.</p></div>
-        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></div><h3>Performance Obsessed</h3><p>Core Web Vitals and load-time budgets are tracked on every performance optimization project we ship.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div><h3>Fast, Disciplined Delivery</h3><p>Clear timelines and structured phases, with a working first phase agreed before the whole scope is committed.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3>Secure by Design</h3><p>Access control, dependency hygiene and sensible defaults built in from the first commit, not bolted on afterward.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></div><h3>Built to Change</h3><p>Systems are structured so the next requirement is an edit, not a rebuild &mdash; because the second version always arrives.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i></div><h3>Connected, Not Isolated</h3><p>New software is designed to exchange data with the tools you already run, so it does not become one more island.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></div><h3>Supported After Launch</h3><p>We stay involved with fixes, updates and small improvements &mdash; and a direct line to the people who built it.</p></div>
+        <div class="card why-card" data-reveal><div class="card-icon"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></div><h3>Maintainable by Design</h3><p>Readable code, documented decisions and a handover that means you own what you paid for.</p></div>
       </div>
     </div>
   </section>
@@ -462,35 +571,30 @@ body = f'''
     </div>
   </section>
 
-  <!-- ============ FEATURED PROJECT ============ -->
-  <section class="section">
+  <!-- ============ MAINTENANCE &amp; SUPPORT (F) ============ -->
+  <section class="section section-alt" id="maintenance">
     <div class="container">
-      <div class="featured-project" data-reveal>
-        <div class="featured-visual">
-          {picture("featured-cardsession-platform", "Abstract mockup illustration of a commercial hardware and industrial supply website", 640, 446, "assets/images/projects")}
-        </div>
-        <div class="featured-copy">
-          <span class="badge badge-mint"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Launched 2025</span>
-          <h2 style="margin:14px 0;">Featured Success Story: Commercial Hardware &amp; Industrial Supply</h2>
-          <p>A corporate commercial website built end-to-end for a hardware, electrical, electronics and industrial tools supplier &mdash; from business information architecture through a production launch in 4 weeks.</p>
-          <ul class="featured-list">
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Responsive commercial website design</li>
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Product &amp; category showcase</li>
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Business information architecture</li>
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Contact &amp; enquiry integration</li>
-          </ul>
-          <a href="projects.html" class="btn btn-primary">View Our Work <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
+      <div class="section-head center" data-reveal>
+        <h2>After Launch: Maintenance &amp; Support</h2>
+        <p style="margin:0 auto;">Keep your software running smoothly with hosting, updates, fixes and ongoing improvements.</p>
+      </div>
+      <div class="rf-grid">
+        {maintenance_html}
+      </div>
+      <div class="maint-note" data-reveal>
+        <p>Larger pieces of work &mdash; a capability the system never had &mdash; are scoped and quoted separately rather than absorbed into a support arrangement. Coverage and response times are agreed per engagement.</p>
+        <a href="service-software-maintenance.html" class="btn btn-secondary">Explore Cloud &amp; Maintenance <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
     </div>
   </section>
-{testimonials_section}
+
+{mission_vision_section}
   <!-- ============ CTA ============ -->
-  <section class="section" style="padding-top:0;">
+  <section class="section section-cta-wrap">
     <div class="container">
       <div class="cta-section" data-reveal>
-        <h2>Ready to build your next digital experience?</h2>
-        <p>Tell us about your website project and the support you need. We build websites for businesses in Mogappair, Nolambur and Anna Nagar.</p>
+        <h2>Tell us what you want to build, automate or fix</h2>
+        <p>Describe the problem rather than the solution &mdash; what gets retyped, what breaks, or what takes too long. We work with businesses in Mogappair, Nolambur, Anna Nagar and across Chennai.</p>
         <a href="contact.html" class="btn btn-accent">Start Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
     </div>
@@ -504,6 +608,9 @@ page(
     description=seo_desc,
     body=body,
     canonical_path="",
+    # The full Mission/Vision section sits directly above the footer on this
+    # page, so the footer's one-line mission strip would repeat it verbatim.
+    show_footer_mission=False,
     extra_css='<link rel="stylesheet" href="css/pages/home.css">',
     extra_js='<script src="js/pages/home.js"></script>',
     schema=SCHEMA,

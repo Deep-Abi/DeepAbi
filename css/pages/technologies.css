@@ -1,9 +1,8 @@
 .tech-note{
-  font-size:10.5px; font-weight:700; color:var(--text-secondary);
+  font-size:12px; font-weight:700; color:var(--text-secondary);
   background:var(--surface); border:1px solid var(--border);
   padding:2px 7px; border-radius:999px;
 }
-.tech-chip{justify-content:flex-start;}
 
 .filter-bar.center-bar{justify-content:center; margin-bottom:var(--sp-5);}
 
@@ -23,7 +22,7 @@
 .tech-card h3{font-size:16.5px; margin-bottom:8px;}
 .tech-card p{font-size:13.5px; margin-bottom:16px; min-height:38px;}
 .tech-card-tag{
-  display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+  display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
   color:var(--violet-ink); background:rgba(139,92,246,0.08); padding:4px 10px; border-radius:999px;
 }
 

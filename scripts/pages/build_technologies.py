@@ -128,8 +128,10 @@ body = f'''
 page(
     filename="technologies.html",
     active="technologies",
-    title="Website Development Technologies | DeepAbi Innovations",
-    description="The engineering stack behind DeepAbi Innovations' websites: React, Next.js, Tailwind CSS, Python, FastAPI, PostgreSQL, AWS and Cloudflare.",
+    title="Our Technology Stack | DeepAbi Innovations",
+    description="The engineering stack behind DeepAbi's websites, applications and automation: React, Next.js, Tailwind CSS, Python, FastAPI, PostgreSQL, AWS and Cloudflare.",
+    extra_keywords="software technology stack Chennai, React developers Chennai, "
+                   "Python FastAPI development Chennai, PostgreSQL AWS Cloudflare Chennai",
     body=body,
     extra_css='<link rel="stylesheet" href="css/pages/technologies.css">',
     extra_js='<script src="js/pages/technologies.js"></script>',

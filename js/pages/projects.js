@@ -65,9 +65,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (empty) empty.hidden = shown !== 0;
 
     // Keep the chosen button in view when the bar scrolls sideways on mobile.
-    if (bar.scrollWidth > bar.clientWidth && typeof btn.scrollIntoView === 'function') {
-      btn.scrollIntoView({ block: 'nearest', inline: 'center',
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    //
+    // This used to call btn.scrollIntoView({block:'nearest', inline:'center'}).
+    // scrollIntoView walks every scrollable ancestor, so on a narrow screen it
+    // scrolled the PAGE as well as the filter bar: measured at 390px, loading
+    // projects.html left the window at scrollY 2544, with the site header and
+    // the mobile menu button off the top of the viewport. Scrolling the bar's
+    // own scrollLeft moves only the bar, which is all that was ever intended.
+    if (bar.scrollWidth > bar.clientWidth) {
+      var target = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+      var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof bar.scrollTo === 'function') {
+        bar.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
+      } else {
+        bar.scrollLeft = target;
+      }
     }
   }
 

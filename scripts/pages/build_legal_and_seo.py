@@ -1,6 +1,6 @@
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from build_site import page, is_service_public, ROOT, SITE_URL, EMAIL, TAGLINE_SECONDARY
+from build_site import page, is_service_public, ROOT, SITE_URL, EMAIL
 
 privacy_body = f'''
   <div class="page-header">
@@ -50,12 +50,12 @@ terms_body = f'''
   </div>
 '''
 
-page(filename="privacy.html", active="", title="Privacy Policy | DeepAbi",
-     description="DeepAbi's privacy policy covering what information is collected through this website and how it is used.",
+page(filename="privacy.html", active="", title="Privacy Policy | DeepAbi Innovations",
+     description="How DeepAbi Innovations collects, uses and protects information submitted through this website, including enquiry form details and analytics.",
      body=privacy_body, extra_css='<link rel="stylesheet" href="css/pages/legal.css">')
 
-page(filename="terms.html", active="", title="Terms of Service | DeepAbi",
-     description="DeepAbi's terms of service governing use of this website.",
+page(filename="terms.html", active="", title="Terms of Service | DeepAbi Innovations",
+     description="The terms governing use of the DeepAbi Innovations website, including acceptable use, intellectual property and limitations of liability.",
      body=terms_body, extra_css='<link rel="stylesheet" href="css/pages/legal.css">')
 
 # ---------------- robots.txt ----------------
@@ -73,14 +73,15 @@ with open(os.path.join(ROOT, "robots.txt"), "w") as f:
 pages = [
     ("", "1.0", "weekly"),
     ("services.html", "0.9", "monthly"),
+    ("service-ai-automation.html", "0.9", "monthly"),
+    ("service-custom-software.html", "0.9", "monthly"),
+    ("service-integrations.html", "0.9", "monthly"),
     ("service-website-development.html", "0.9", "monthly"),
+    ("service-software-maintenance.html", "0.9", "monthly"),
     ("service-web-applications.html", "0.8", "monthly"),
     ("service-mobile-applications.html", "0.8", "monthly"),
     ("service-desktop-applications.html", "0.8", "monthly"),
-    ("service-custom-software.html", "0.8", "monthly"),
     ("service-saas-products.html", "0.8", "monthly"),
-    ("service-ai-automation.html", "0.8", "monthly"),
-    ("service-software-maintenance.html", "0.8", "monthly"),
     ("projects.html", "0.8", "weekly"),
     ("technologies.html", "0.6", "monthly"),
     ("about.html", "0.7", "monthly"),
@@ -111,7 +112,11 @@ with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
 manifest = {
     "name": "DeepAbi",
     "short_name": "DeepAbi",
-    "description": f"{TAGLINE_SECONDARY}. Driving Economic Empowerment Through Technology.",
+    # The manifest description is what an installed/bookmarked app shows, so
+    # it states what the company does rather than repeating a tagline.
+    "description": ("DeepAbi Innovations builds business websites and e-commerce, custom "
+                    "software, web and Android apps, SaaS products, AI automation and "
+                    "integrations, with cloud and maintenance support. Based in Chennai."),
     "start_url": "/index.html",
     "display": "standalone",
     "background_color": "#FFFFFF",

@@ -11,6 +11,159 @@
   gap:0;
 }
 
+/* ===================================================================
+   PROJECT JOURNEY  (replaces the former plain "Our studio / How we
+   work" text block)
+
+   Desktop: five stages sit along a flowing dotted path. Stages 1, 3
+   and 5 are dropped by --pj-offset and 2/4 sit high, so the row reads
+   as a wave rather than a flat row of cards. The path is a decorative
+   SVG (aria-hidden) stretched across the track with
+   preserveAspectRatio="none"; vector-effect="non-scaling-stroke"
+   keeps the stroke an even weight despite the non-uniform scale.
+
+   The geometry is tied together by the custom properties below:
+     - the SVG viewBox is 0 0 1000 68, with node centres at y=6 (high)
+       and y=62 (low), so the 56-unit span must equal --pj-offset and
+       the element's rendered height must stay 68px;
+     - node centres are at x = 100/300/500/700/900, i.e. exactly
+       10%/30%/50%/70%/90%, which is only true if the grid columns are
+       equal AND the column gap is zero - hence gap:0 with the
+       breathing room moved into each stage's own padding.
+   Change --pj-offset and the path's y values together, or the line
+   will stop meeting the badges.
+
+   Tablet/phone: the path becomes a vertical rail down the left, the
+   stages keep the same reading order, and the artwork gets the full
+   content width so each illustration stays recognisable.
+   =================================================================== */
+.pj-section{
+  --pj-media-h:150px;   /* height of the desktop artwork box          */
+  --pj-node:44px;       /* diameter of the numbered badge             */
+  --pj-gap:18px;        /* artwork box -> badge                       */
+  --pj-offset:56px;     /* vertical drop of stages 1/3/5 (= SVG span) */
+  --pj-ice:#EAF3FF;     /* ice blue - halos and rail base             */
+}
+.pj-head{max-width:760px;}
+.pj-head p{margin-top:16px;}
+/* Dormant: the "How we work" eyebrow is commented out in build_about.py, in
+   line with the other section heads on this page. Kept because the label
+   cannot simply be re-enabled without it - .section-head.center sets the h2
+   to inline-block so its gradient underline tracks the text width, and the
+   inline-flex .eyebrow would otherwise flow onto the same line as the
+   heading. This keeps it on its own centred line without touching the shared
+   .section-head rules. */
+.pj-head .eyebrow{display:flex; width:fit-content; margin-inline:auto;}
+
+.pj-track{position:relative; margin-top:var(--sp-5);}
+
+.pj-path{
+  position:absolute; left:0; right:0; width:100%;
+  top:calc(var(--pj-media-h) + var(--pj-gap) + (var(--pj-node) / 2) - 6px);
+  height:68px;
+  z-index:0; pointer-events:none;
+}
+
+.pj-stages{
+  position:relative; z-index:1;
+  display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:0; list-style:none; margin:0; padding:0;
+}
+/* The wave. Stages 1/3/5 drop; 2/4 stay at the top of the track. */
+.pj-stage-1, .pj-stage-3, .pj-stage-5{margin-top:var(--pj-offset);}
+
+.pj-stage{
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; padding-inline:12px; min-width:0;
+}
+
+.pj-media{
+  height:var(--pj-media-h); width:100%;
+  display:flex; align-items:flex-end; justify-content:center;
+}
+/* picture() puts the class on the <picture> wrapper, so the rules the
+   image itself needs are restated on the descendant <img>. max-* with
+   auto width/height keeps every illustration uncropped and at its own
+   aspect ratio - "discover" is square, the other four are 3:2. */
+.pj-media .pj-art{display:flex; align-items:flex-end; justify-content:center; height:100%;}
+.pj-media img{
+  max-height:100%; max-width:100%; width:auto; height:auto;
+  object-fit:contain;
+}
+
+.pj-node{
+  margin-top:var(--pj-gap);
+  width:var(--pj-node); height:var(--pj-node); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:15px; font-weight:700;
+  letter-spacing:0.01em; color:var(--navy);
+  background:#fff; border:2px solid var(--cyan);
+  box-shadow:0 0 0 6px var(--pj-ice), var(--shadow-sm);
+  flex:none;
+}
+.pj-stage-5 .pj-node{border-color:var(--violet);}
+
+.pj-copy{margin-top:20px; max-width:230px;}
+.pj-title{
+  font-family:var(--font-display); font-size:19px; font-weight:700;
+  color:var(--navy); letter-spacing:-0.01em; margin:0 0 8px;
+}
+.pj-desc{font-size:14.5px; line-height:1.65; margin:0;}
+
+/* ---- Tablet and phone: one clear vertical journey ---- */
+@media (max-width:1023px){
+  .pj-path{display:none;}
+  .pj-stages{display:block;}
+  .pj-stage,
+  .pj-stage-1, .pj-stage-3, .pj-stage-5{
+    margin-top:0; padding-inline:0;
+    display:grid; grid-template-columns:var(--pj-node) minmax(0, 1fr);
+    column-gap:20px; row-gap:0;
+    text-align:left; position:relative; padding-bottom:40px;
+  }
+  .pj-stage:last-child{padding-bottom:0;}
+  /* Vertical rail, replacing the desktop path. Decorative. */
+  .pj-stage::before{
+    content:''; position:absolute;
+    left:calc(var(--pj-node) / 2 - 1px);
+    top:calc(var(--pj-node) + 8px); bottom:0; width:2px;
+    background:linear-gradient(180deg, var(--cyan), var(--violet));
+    opacity:0.35;
+  }
+  .pj-stage:last-child::before{display:none;}
+
+  .pj-node{grid-column:1; grid-row:1; margin-top:0;}
+  .pj-copy{grid-column:2; grid-row:1; margin-top:0; max-width:none; padding-top:7px;}
+  .pj-media{
+    grid-column:2; grid-row:2;
+    height:auto; justify-content:flex-start; margin-top:18px;
+  }
+  /* The <img> carries width="800", so the <picture> fills the cell and its
+     own centring would float the artwork away from the text it belongs to.
+     Align both to the rail instead. */
+  .pj-media .pj-art{height:auto; justify-content:flex-start;}
+  .pj-media img{max-height:230px; max-width:min(100%, 300px);}
+  .pj-title{font-size:20px;}
+  /* Gold accent on the rail, matching the dots on the desktop path. */
+  .pj-stage::after{
+    content:''; position:absolute;
+    left:calc(var(--pj-node) / 2 - 3.5px);
+    top:calc(50% + 24px);
+    width:7px; height:7px; border-radius:50%; background:var(--gold);
+  }
+  .pj-stage:last-child::after{display:none;}
+}
+/* Larger tablets have room the phone layout leaves empty - the artwork can
+   take more of it without crowding the text beside it. */
+@media (min-width:600px) and (max-width:1023px){
+  .pj-media img{max-height:280px; max-width:min(100%, 380px);}
+}
+@media (max-width:420px){
+  .pj-stage,
+  .pj-stage-1, .pj-stage-3, .pj-stage-5{column-gap:14px;}
+  .pj-media img{max-height:190px;}
+}
+
 /* ---------- Mission / Vision cards (identical layout) ---------- */
 .mv-grid{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:28px;}
 .mv-card{
@@ -47,7 +200,7 @@
 .vtimeline-item.future .vtimeline-dot{border-color:var(--mint); border-style:dashed;}
 .vtimeline-item h3{font-size:16px; margin-bottom:6px;}
 .vtimeline-item p{font-size:14.5px;}
-.stage-pill{display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:3px 10px; border-radius:999px; margin-bottom:8px;}
+.stage-pill{display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:3px 10px; border-radius:999px; margin-bottom:8px;}
 .stage-pill.now{background:rgba(16,185,129,0.12); color:var(--mint-ink);}
 .stage-pill.next{background:rgba(139,92,246,0.1); color:var(--violet);}
 .stage-pill.future{background:rgba(0,217,200,0.12); color:var(--cyan-ink);}

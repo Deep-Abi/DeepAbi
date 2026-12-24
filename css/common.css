@@ -46,7 +46,15 @@
   --sp-9:72px; --sp-10:76px;
 
   /* Layout */
-  --container:1200px;
+  /* One fluid gutter for every container: 16px on a 360px phone, ~24-28px
+     across tablets, 32px from about 1070px up. Replaces three fixed-step
+     overrides that stepped the padding at 1200/768/375px. */
+  --gutter:clamp(16px, 3vw, 32px);
+  /* One fluid vertical rhythm for every .section, so the gaps between
+     sections no longer alternate between 76px and whatever a one-off inline
+     style set. */
+  --section-y:clamp(56px, 6vw, 96px);
+  --container:1320px;
   --container-wide:1440px;
   --radius-lg:24px;
   --radius-md:16px;
@@ -145,10 +153,10 @@ p{color:var(--text-secondary);}
 .section-head .eyebrow i{display:none;}
 
 /* ---------- Layout ---------- */
-.container{max-width:var(--container); margin:0 auto; padding:0 var(--sp-3);}
-.container-wide{max-width:var(--container-wide); margin:0 auto; padding:0 var(--sp-3);}
+.container{max-width:var(--container); margin:0 auto; padding-inline:var(--gutter);}
+.container-wide{max-width:var(--container-wide); margin:0 auto; padding-inline:var(--gutter);}
 .grid-12{display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:var(--sp-3);}
-.section{padding:var(--sp-10) 0;}
+.section{padding-block:var(--section-y);}
 .section-alt{background:var(--surface);}
 .section-head{max-width:660px; margin-bottom:var(--sp-6);}
 .section-head.center{margin-left:auto; margin-right:auto; text-align:center;}
@@ -184,9 +192,18 @@ p{color:var(--text-secondary);}
   box-shadow:0 6px 20px rgba(8,31,77,0.28);
 }
 .btn-primary:hover{transform:translateY(-3px); box-shadow:var(--shadow-glow); background:linear-gradient(135deg, var(--navy-2), var(--navy));}
+/* One primary button across the site: gold with navy text. It was a
+   violet-to-cyan gradient everywhere except the hero, which had already been
+   approved as gold - so the same action looked like two different buttons
+   depending on the section. The cyan and violet remain as accents on icons,
+   rules and links rather than on the primary call to action. */
 .btn-accent{
-  background:linear-gradient(135deg, var(--violet), var(--cyan)); color:#fff;
-  box-shadow:0 6px 20px rgba(139,92,246,0.28);
+  background:var(--gold); color:var(--navy); border-color:var(--gold);
+  box-shadow:0 6px 20px rgba(255,176,0,0.26);
+}
+.btn-accent:hover{
+  background:#ffc233; border-color:#ffc233; color:var(--navy);
+  transform:translateY(-3px); box-shadow:0 10px 26px rgba(255,176,0,0.34);
 }
 .btn-accent:hover{transform:translateY(-3px); box-shadow:0 14px 34px rgba(139,92,246,0.38);}
 .btn-secondary{background:#fff; color:var(--navy); border:1px solid var(--border);}
@@ -213,7 +230,8 @@ p{color:var(--text-secondary);}
    strip at ~53px. Still well under the 66px navbar, so the hierarchy
    between the two bars is unchanged. align-items:center keeps the icons,
    contact links and tagline on one optical line at every width. */
-.topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; flex-wrap:wrap; min-width:0;}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  max-width:var(--container); margin-inline:auto; padding:14px var(--gutter); flex-wrap:wrap; min-width:0;}
 /* Contact links never wrap to a second line — if space ever gets tighter
    than expected, the row scrolls horizontally instead of wrapping/clipping,
    so the phone/email can never render as an unstyled, overflowing line. */
@@ -239,10 +257,24 @@ p{color:var(--text-secondary);}
   backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%);
   box-shadow:0 1px 0 var(--border), 0 16px 40px rgba(8,31,77,0.10);
 }
+/* The nav links are white in this state, and the state is only left when
+   JavaScript adds .scrolled. At 0.28 the backdrop was too faint to carry white
+   text over anything but the dark hero, so with JavaScript disabled - or in the
+   frames before the scroll handler runs - the header rendered white-on-pale-grey
+   over the light sections below the hero and was close to unreadable.
+   Measured white-on-bar contrast in that failing state: 1.00:1 at the original
+   0.28, 3.76:1 at 0.55 - still under the 4.5:1 AA threshold - and 7.4:1 at
+   0.82, which is the value used. Over the navy hero itself the bar is navy on
+   navy, so the hero's appearance is essentially unchanged. */
 body.hero-dark #navbar:not(.scrolled){
-  background:rgba(8,31,77,0.28);
+  background:rgba(8,31,77,0.82);
   backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
   border-bottom:1px solid rgba(255,255,255,0.08);
+}
+/* With no scripting at all the class can never be added, so the bar stays in
+   its dark state for the whole page: make it solid rather than translucent. */
+@media (scripting: none){
+  body.hero-dark #navbar:not(.scrolled){background:rgba(8,31,77,0.94);}
 }
 /* The bar is sized around the logo rather than the other way round: the
    logo keeps essentially its size and the vertical padding gives way, so
@@ -251,8 +283,9 @@ body.hero-dark #navbar:not(.scrolled){
    their -2px underline sit well inside that, so nothing is cramped.
    The logo assets are trimmed to their ink bounds, so the CSS box is the
    visible artwork — no hidden transparent padding inflating the row. */
-.nav-inner{display:flex; align-items:center; justify-content:space-between; padding:5px 24px;}
-#navbar.scrolled .nav-inner{padding:5px 24px;}
+.nav-inner{display:flex; align-items:center; justify-content:space-between;
+  max-width:var(--container); margin-inline:auto; padding:5px var(--gutter);}
+#navbar.scrolled .nav-inner{padding:5px var(--gutter);}
 .logo{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:21px; color:var(--navy); transition:color 0.3s ease, transform 0.3s var(--ease);}
 .logo:hover{transform:scale(1.03);}
 /* ---------- Brand assets ----------
@@ -414,7 +447,7 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
   background:var(--dark-surface); border-bottom:1px solid rgba(255,255,255,0.1);
   padding:36px 0; text-align:center;
 }
-.footer-mission-label{display:block; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold); margin-bottom:10px;}
+.footer-mission-label{display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold); margin-bottom:10px;}
 .footer-mission p{max-width:720px; margin:0 auto; color:#fff; font-family:var(--font-display); font-size:19px; font-weight:500; line-height:1.5;}
 .footer-grid{display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap:44px; padding:60px 0 52px; border-bottom:1px solid rgba(255,255,255,0.12);}
 .footer-logo{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:20px; color:#fff; margin-bottom:16px;}
@@ -449,7 +482,7 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
 /* Contact column: small uppercase label above each value for clearer hierarchy */
 .footer-col-contact a{align-items:flex-start;}
 .footer-col-contact a span{display:flex; flex-direction:column; gap:2px;}
-.footer-col-contact a em{font-style:normal; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#7C90B8;}
+.footer-col-contact a em{font-style:normal; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#7C90B8;}
 
 /* Subtle vertical separators between footer columns on wide screens */
 @media (min-width:1025px){
@@ -527,23 +560,6 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
 .fab-call{background:var(--violet);}
 .fab-email{background:var(--cyan-ink);}
 
-/* ---------- FAQ accordion (shared: service-detail.html + contact.html) ---------- */
-.faq-list{max-width:760px; margin:0 auto; display:grid; gap:14px;}
-.faq-item{
-  background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-md);
-  padding:20px 24px;
-}
-.faq-item summary{
-  font-family:var(--font-display); font-weight:600; font-size:15.5px; cursor:pointer;
-  list-style:none; display:flex; justify-content:space-between; align-items:center; color:var(--navy);
-  border-radius:8px;
-}
-.faq-item summary::-webkit-details-marker{display:none;}
-.faq-item summary::after{content:'+'; font-size:22px; color:var(--violet); transition:transform 0.25s var(--ease);}
-.faq-item[open] summary::after{transform:rotate(45deg);}
-.faq-item p{margin-top:14px; font-size:14.5px;}
-.faq-item summary:focus-visible{outline:2px solid var(--cyan); outline-offset:4px;}
-
 .toast{
   position:fixed; bottom:28px; right:28px; background:var(--navy); color:#fff;
   padding:16px 22px; border-radius:12px; font-size:14px; font-weight:600;
@@ -605,20 +621,10 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
   position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
   clip:rect(0,0,0,0); white-space:nowrap; border:0;
 }
-.badge{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:5px 11px; border-radius:999px;}
+.badge{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:5px 11px; border-radius:999px;}
 .badge-mint{background:rgba(16,185,129,0.12); color:var(--mint-ink);}
 .badge-violet{background:rgba(139,92,246,0.1); color:var(--violet);}
 .badge-cyan{background:rgba(0,217,200,0.12); color:var(--cyan-ink);}
-
-/* ---------- Service cards (tilt on hover) ---------- */
-.service-card{
-  position:relative; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-lg);
-  padding:var(--sp-4); transition:transform 0.15s ease, box-shadow 0.35s var(--ease);
-  transform-style:preserve-3d; will-change:transform;
-}
-.service-card:hover{box-shadow:var(--shadow-md);}
-.service-card h3{font-size:19px; margin-bottom:10px;}
-.service-card p{font-size:14.5px; margin-bottom:18px;}
 
 /* ---------- Process timeline (premium animated roadmap) ---------- */
 .process-track{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:var(--sp-3); position:relative; padding-top:6px;}
@@ -666,8 +672,8 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
   opacity:0; transition:opacity 0.35s var(--ease);
 }
 .process-num{
-  position:absolute; top:-6px; right:-4px; width:20px; height:20px; border-radius:50%;
-  background:var(--gold); color:var(--navy); font-size:10px; font-weight:800; font-family:var(--font-display);
+  position:absolute; top:-6px; right:-4px; width:22px; height:22px; border-radius:50%;
+  background:var(--gold); color:var(--navy); font-size:12px; font-weight:800; font-family:var(--font-display);
   display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px #fff;
 }
 .process-step:hover .process-dot{
@@ -678,17 +684,6 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
 .process-step h3{font-size:16px; margin-bottom:6px; color:var(--navy); letter-spacing:-0.01em;}
 .process-step p{font-size:12.5px;}
 
-/* ---------- Tech chips ---------- */
-.tech-group-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary); margin:var(--sp-4) 0 var(--sp-2);}
-.tech-group-title:first-child{margin-top:0;}
-.tech-chip{
-  display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--border); border-radius:12px;
-  padding:14px 16px; font-size:14px; font-weight:600; transition:all 0.25s var(--ease);
-}
-.tech-chip i{color:var(--violet); font-size:17px;}
-.tech-chip:hover{transform:translateY(-4px); border-color:var(--violet); box-shadow:0 10px 24px rgba(139,92,246,0.14);}
-.tech-chips-grid{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px;}
-
 /* ---------- Portfolio ---------- */
 .filter-bar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:var(--sp-4);}
 .filter-btn{padding:9px 18px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13.5px; font-weight:600; color:var(--text-secondary); transition:all 0.25s var(--ease);}
@@ -696,10 +691,10 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
 .project-card{border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border); background:#fff; transition:transform 0.35s var(--ease), box-shadow 0.35s var(--ease);}
 .project-card:hover{transform:translateY(-6px); box-shadow:var(--shadow-md);}
 .project-card-body{padding:var(--sp-3);}
-.tag{display:inline-block; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--violet); background:rgba(139,92,246,0.08); padding:4px 10px; border-radius:999px; margin-bottom:10px;}
+.tag{display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--violet); background:rgba(139,92,246,0.08); padding:4px 10px; border-radius:999px; margin-bottom:10px;}
 .mock-wrap{position:relative;}
-.coming-soon-badge{position:absolute; top:14px; right:14px; background:rgba(8,31,77,0.78); color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; z-index:2;}
-.launch-badge{position:absolute; top:14px; right:14px; background:var(--gold); color:var(--navy); font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; z-index:2;}
+.coming-soon-badge{position:absolute; top:14px; right:14px; background:rgba(8,31,77,0.78); color:#fff; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; z-index:2;}
+.launch-badge{position:absolute; top:14px; right:14px; background:var(--gold); color:var(--navy); font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; z-index:2;}
 
 /* ==========================================================================
    Responsive breakpoints (max-width, descending — mobile styles are the
@@ -712,14 +707,14 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
                                     within this tier, not a separate tier)
    ========================================================================== */
 @media (max-width:1200px){
-  .container-wide{padding:0 var(--sp-3);}
+  /* gutter is handled by the fluid --gutter token */
 }
 @media (max-width:1024px){
   .grid-3{grid-template-columns:repeat(2, minmax(0, 1fr));}
   .grid-4{grid-template-columns:repeat(2, minmax(0, 1fr));}
   .footer-grid{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);}
   .stat-strip{grid-template-columns:repeat(2, minmax(0, 1fr));}
-  .topbar-inner{padding:14px 20px;}
+  /* header rail padding follows --gutter */
   /* one step down on laptops so the wider type never crowds the tagline */
   .navbar-topbar{font-size:14px;}
   .topbar-contact i{font-size:13px;}
@@ -746,15 +741,21 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
   .menu-toggle{display:flex;}
   .section{padding:var(--sp-8) 0;}
   .grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0, 1fr);}
+  /* The 1024px block centres an odd trailing card at 50% width, which is
+     right for the 2-column tablet grid. Below 768px the grid is already a
+     single column, so that max-width halved the last card instead (measured
+     167px against 358px for its siblings on the Projects category grid at
+     390px). Reset it here so the last card matches the rest. */
+  .grid-3 > *:last-child:nth-child(odd),
+  .grid-4 > *:last-child:nth-child(odd){max-width:none; margin:0;}
   .footer-grid{grid-template-columns:minmax(0, 1fr);}
   .cta-section{padding:50px 24px;}
   .page-header{padding:150px 0 50px;}
   .footer-bottom{flex-direction:column; align-items:flex-start;}
   .process-track{grid-template-columns:minmax(0, 1fr); gap:28px;}
   .process-track::before{display:none;}
-  .tech-chips-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
-  .nav-inner{padding:8px 20px;}
-  .container,.container-wide{padding:0 var(--sp-2);}
+  .nav-inner{padding-block:8px;}
+  /* gutter is handled by the fluid --gutter token */
   .contact-fab{right:16px; bottom:16px;}
   .fab-main{width:58px; height:58px; font-size:23px;}
   .logo-full img,.logo-plate img,
@@ -770,9 +771,9 @@ footer{background:var(--navy); color:#B8C4D9; padding:0 0 30px;}
   .footer-logo-img img{height:36px;}
 }
 @media (max-width:375px){
-  .container,.container-wide{padding:0 16px;}
-  .nav-inner{padding:10px 16px;}
-  .topbar-inner{padding:13px 16px;}
+  /* gutter is handled by the fluid --gutter token */
+  .nav-inner{padding-block:10px;}
+  .topbar-inner{padding-block:13px;}
   .logo-full img,.logo-plate img,
   #navbar.scrolled .logo-full img,#navbar.scrolled .logo-plate img{height:36px;}
 }
@@ -976,4 +977,451 @@ body.hero-dark #navbar:not(.scrolled) .nav-links .mega a{color:var(--text);}
 #mobile-menu nav .m-acc-panel a.m-acc-all i{font-size:11px;}
 @media (prefers-reduced-motion: reduce){
   .m-acc-panel, .m-acc-chev{transition:none;}
+}
+
+/* ==========================================================================
+   Shared service-page sections
+   Used by every service page via who_it_helps() / problems_addressed() /
+   ongoing_support() in scripts/build_site.py. Kept in common.css because the
+   service pages load different page stylesheets but share these three parts.
+   ========================================================================== */
+.aud-list{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:12px;}
+.aud-chip{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 18px; border-radius:999px; font-size:14.5px; font-weight:600;
+  background:var(--card-bg); border:1px solid var(--border); color:var(--navy);
+}
+.aud-chip::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--cyan); flex:0 0 auto;}
+
+.pa-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px 28px;}
+.pa-item{padding:20px 22px; border-radius:16px; background:var(--card-bg); border:1px solid var(--border);}
+.pa-item .tag{margin-bottom:8px;}
+.pa-item p{margin:0; font-size:14.5px;}
+
+.os-note{
+  max-width:760px; margin:0 auto; padding:26px 28px; border-radius:18px; text-align:center;
+  background:var(--card-bg); border:1px solid var(--border);
+}
+.os-note p{font-size:14.5px;}
+.os-note p:last-of-type{margin-bottom:20px;}
+
+@media (max-width:860px){
+  .pa-grid{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:600px){
+  .aud-chip{font-size:13.5px; padding:9px 15px;}
+  .os-note{padding:22px 20px;}
+}
+
+/* The floating contact launcher sat on top of the Contact page's own form
+   controls on a phone - measured at 390px, it overlapped the "Service
+   Required" select. The page already offers phone, WhatsApp and email
+   directly, so the duplicate shortcut is hidden there on small screens. */
+@media (max-width:768px){
+  body.page-contact .contact-fab{display:none;}
+}
+
+
+/* ==========================================================================
+   Responsive: touch targets and footer clearance on small screens
+   --------------------------------------------------------------------------
+   Measured at 390px before this block: footer column links and the legal
+   links in the footer bottom bar were 24px and 22px tall against a ~44px
+   comfortable target. The mobile menu was already fine (44-73px), so it is
+   deliberately left alone.
+
+   Vertical padding grows the hit area without touching the type size or the
+   column rhythm; the list margin is reduced by the same amount the padding
+   adds, so the footer does not get taller.
+   ========================================================================== */
+@media (max-width:768px){
+  .footer-col ul li{margin-bottom:4px;}
+  .footer-col a{min-height:44px; padding-block:10px;}
+
+  .footer-bottom{gap:4px;}
+  .footer-bottom a{
+    min-height:44px; display:inline-flex; align-items:center;
+    margin-left:0; margin-right:22px;
+  }
+  /* The separator bar assumed links sitting in one row with a left margin.
+     Stacked and left-aligned, it floated away from its link. */
+  .footer-bottom a::before{display:none;}
+
+  /* The social icons are 40px circles, just under the comfortable target. */
+  .footer-social a{width:44px; height:44px;}
+
+  /* The floating contact control is fixed at bottom:16px/right:16px and was
+     covering the last footer links once the page was scrolled to the end.
+     Reserving space below the footer keeps them reachable. */
+  footer{padding-bottom:96px;}
+}
+
+/* The Solutions menu is pointer-only UI, but 12.5px is small for a line of
+   explanatory copy even on a desktop display. */
+.mega-head p{font-size:13.5px;}
+
+
+/* ==========================================================================
+   Responsive: touch sizing for the desktop navigation
+   --------------------------------------------------------------------------
+   The mobile menu takes over at 768px, but a phone held in landscape (844px)
+   and touch laptops get the pointer navigation, where the links measured 40px
+   and the Solutions menu's closing link 22px. Keying off (hover: none) raises
+   them for touch input only, so the header keeps its height on a mouse-driven
+   desktop.
+   ========================================================================== */
+@media (hover: none){
+  #navbar .nav-links a{padding-block:12px;}
+  #navbar .mega .mega-foot a.mega-foot-cta{
+    min-height:44px; display:inline-flex; align-items:center;
+  }
+}
+
+
+/* ==========================================================================
+   Final CTA spacing
+   --------------------------------------------------------------------------
+   The CTA section previously carried an inline padding-top:0 so it sat flush
+   under the navy mission/vision band, which read as the panel being stuck to
+   it. It now uses the standard vertical rhythm with a little extra above, so
+   the dark panel is clearly its own element.
+   ========================================================================== */
+.section-cta-wrap{padding-block:var(--section-y) calc(var(--section-y) + 8px);}
+
+/* The panel's own padding was a fixed 70px/60px, which is too much on a phone
+   and leaves the heading cramped against the edge at 360px. */
+.cta-section{padding:clamp(40px, 5.5vw, 70px) clamp(22px, 5vw, 60px);}
+
+
+/* ==========================================================================
+   Page heroes: Services, Projects, About, Contact
+   --------------------------------------------------------------------------
+   One shared split layout (.ph-split) for Projects, About and Contact, plus a
+   centred variant for Services. No fixed viewport heights: each hero is as
+   tall as its content. Artwork keeps its own ratio (width:100%, height:auto)
+   and is never cropped.
+   ========================================================================== */
+.ph-split{padding-block:clamp(104px, 11vw, 136px) clamp(44px, 5vw, 72px); position:relative; overflow:hidden;}
+.ph-split-grid{position:relative; z-index:2; display:grid; align-items:center;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(26px, 3vw, 48px);}
+.ph-copy .eyebrow{margin-bottom:12px;}
+.ph-copy h1{margin:0 0 14px;}
+.ph-copy p{font-size:16.5px; max-width:52ch; margin:0 0 14px;}
+.ph-grad{
+  background:linear-gradient(95deg, #CFE9FF 0%, #7FD8FF 45%, var(--cyan) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.ph-actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:22px;}
+.ph-art{min-width:0;}
+.ph-art-img, .ph-art-img img{display:block; width:100%; height:auto; max-width:100%;}
+
+/* ---------- About: label, location line and the Build/Connect/Support row ---------- */
+.ab-label{
+  font-family:var(--font-display); font-weight:700; font-size:15px; color:#fff;
+  margin:0 0 8px; padding-left:12px; position:relative;
+}
+.ab-label::before{content:''; position:absolute; left:0; top:4px; bottom:4px; width:3px;
+  border-radius:3px; background:linear-gradient(180deg, var(--gold), var(--violet));}
+.ab-location{font-size:14.5px; color:rgba(226,235,250,0.78); display:flex; align-items:center; gap:8px;}
+.ab-location i{color:var(--cyan);}
+.ab-pillars{
+  grid-column:1 / -1; list-style:none; margin:clamp(26px, 3vw, 44px) 0 0; padding:0;
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(16px, 1.8vw, 26px);
+}
+.ab-pillars li{display:flex; align-items:flex-start; gap:14px;}
+.ab-pillar-icon{
+  color:var(--cyan); font-size:18px; flex:none; width:42px; height:42px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(13,40,92,0.6); border:1px solid rgba(96,165,250,0.30);
+}
+.ab-pillar-title{font-family:var(--font-display); font-size:16px; font-weight:700; color:#fff; margin:0 0 4px;}
+.ab-pillars p{font-size:13.5px; line-height:1.5; color:rgba(226,235,250,0.80); margin:0;}
+
+/* ---------- Contact: methods row under the split ---------- */
+.ph-contact-methods{
+  grid-column:1 / -1; list-style:none; margin:clamp(24px, 3vw, 40px) 0 0; padding:0;
+  display:flex; flex-wrap:wrap; gap:clamp(16px, 2.4vw, 38px);
+}
+.ph-contact-methods li{display:flex; align-items:center; gap:10px; font-size:15px;}
+.ph-contact-methods i{color:var(--cyan); font-size:16px;}
+.ph-contact-methods a{color:#E2EBFA; min-height:44px; display:inline-flex; align-items:center;}
+.ph-contact-methods a:hover{color:#fff;}
+
+@media (max-width:1024px){
+  .ab-pillars{grid-template-columns:minmax(0, 1fr); gap:16px;}
+}
+@media (max-width:860px){
+  /* Stack: copy first, artwork beneath it. */
+  .ph-split-grid{grid-template-columns:minmax(0, 1fr); gap:24px;}
+  .ph-art{max-width:520px; margin-inline:auto; width:100%;}
+  .ph-contact-methods{flex-direction:column; gap:2px;}
+}
+
+
+/* ==========================================================================
+   Dark treatment for the four new page heroes
+   --------------------------------------------------------------------------
+   .page-header is a light surface by default. These heroes use the approved
+   dark navy palette instead, so every text colour inside them is restated
+   rather than inherited from the light-surface defaults — without this the
+   white label, location line and pillar titles rendered white-on-light and
+   were effectively invisible.
+   ========================================================================== */
+.ph-split, .sv-hero{
+  background:var(--navy); color:#E2EBFA; border-bottom:none;
+}
+.ph-split::before, .sv-hero::before{
+  background:radial-gradient(620px 420px at 86% 10%, rgba(0,217,200,0.16), transparent 62%),
+             radial-gradient(520px 380px at 8% 96%, rgba(139,92,246,0.16), transparent 66%);
+}
+.ph-split h1, .sv-hero h1{color:#fff;}
+.ph-split p, .sv-hero p{color:rgba(226,235,250,0.82);}
+.ph-split .eyebrow, .sv-hero .eyebrow{
+  background:rgba(0,217,200,0.12); border-color:rgba(0,217,200,0.34); color:var(--cyan);
+}
+/* The outline CTA needs a light edge on navy rather than the light-surface one. */
+.ph-split .btn-secondary, .sv-hero .btn-secondary{
+  color:#fff; border-color:rgba(255,255,255,0.34); background:transparent;
+}
+.ph-split .btn-secondary:hover, .sv-hero .btn-secondary:hover{
+  border-color:#fff; background:rgba(255,255,255,0.08); color:#fff;
+}
+.ph-split .inline-link, .sv-hero .inline-link{color:var(--cyan);}
+
+/* ---------- Sticky-header offset for in-page jumps ----------
+   The header collapses to ~56px once the page scrolls, so each section keeps
+   that much clear space above it when an anchor is followed. */
+#ai-automation, #custom-software, #integrations,
+#website-development, #software-maintenance, #service-categories{
+  scroll-margin-top:clamp(72px, 7vw, 86px);
+}
+
+
+/* Two corrections after looking at the rendered page:
+   1. The eyebrow was sliding under the sticky header - the top padding had to
+      clear the full-height header (120px at desktop), not just approximate it.
+   2. Five columns made each chip ~230px wide, which clamped the description to
+      about two words plus an ellipsis. Three columns give the description room
+      to be worth reading; the list is still well short of the old hero. */
+
+/* Second measured pass. 768px and 1024px were still taller than before, so:
+   three columns from 561px (eight name-only chips in three rows instead of
+   four), no descriptions below 1100px, and a smaller artwork through the
+   tablet range. Two columns stay below 561px, where three would wrap the
+   longer names onto four lines and cost more than it saves. */
+
+
+/* ==========================================================================
+   SERVICES HERO - single consolidated definition
+   --------------------------------------------------------------------------
+   This block replaces roughly a dozen successive override blocks that had
+   accumulated for the same selectors and breakpoints. Everything that sizes
+   the Services hero now lives here, in one base set plus three breakpoints,
+   so the final values can be read off directly.
+
+   Layout, top to bottom: headline, supporting line, one CTA, the panoramic
+   five-panel artwork, then the eight service links.
+
+   Breakpoints:   base   = phone (one column of links)
+                  >=480  = two columns
+                  >=760  = three columns, wider artwork
+                  >=1100 = four columns, widest artwork
+
+   The artwork keeps its natural 3:1 ratio and its transparency: only its
+   max-width changes, and nothing crops it, so all five panels stay in frame
+   at every width.
+   ========================================================================== */
+
+/* ---------- Shell ---------- */
+.sv-hero{
+  position:relative; overflow:hidden;
+  /* Top value clears the sticky header (57px phone, 108px tablet/laptop,
+     120px desktop) with a small margin; bottom space comes from the link
+     list's own padding so the two cannot double up. */
+  padding-block:66px 0;
+}
+.sv-hero-inner{position:relative; z-index:2; text-align:center; max-width:900px;}
+.sv-hero-inner h1{
+  font-size:clamp(27px, 3.3vw, 43px); line-height:1.12;
+  margin:0 auto 10px; max-width:22ch;
+}
+.sv-hero-inner p{font-size:15.5px; margin:0 auto; max-width:54ch;}
+.sv-hero-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:14px;}
+
+/* ---------- Artwork ---------- */
+.sv-hero-art{position:relative; z-index:1; margin-top:10px;}
+.sv-hero-art-img, .sv-hero-art-img img{display:block; width:100%; height:auto; margin-inline:auto;}
+.sv-hero-art-img{max-width:94vw;}          /* broad on a phone, uncropped */
+
+/* ---------- Service links ---------- */
+.sv-hero-nav{margin-top:12px; padding-bottom:16px;}
+.sv-chips{
+  list-style:none; margin:0; padding:0; text-align:left;
+  /* Two columns even on the narrowest phone: with the artwork now at 94% of
+     the viewport, a single column measured 927px of hero against 772px for
+     two - 155px for no gain in legibility, since these are short names. */
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;
+}
+.sv-chip{
+  display:flex; align-items:center; gap:9px;
+  min-height:44px; padding:10px 12px;          /* comfortably tappable */
+  background:rgba(13,40,92,0.55); border:1px solid rgba(96,165,250,0.28);
+  border-radius:11px; color:#E2EBFA;
+  transition:border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
+}
+.sv-chip:hover{background:rgba(16,50,110,0.72); border-color:var(--cyan); transform:translateY(-2px); color:#fff;}
+.sv-chip:focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+.sv-chip > i{color:var(--cyan); font-size:14px; flex:none;}
+.sv-chip-name{
+  font-family:var(--font-display); font-weight:700; font-size:12.5px;
+  line-height:1.25; color:#fff;
+}
+
+/* ---------- >=480px: slightly larger label ---------- */
+@media (min-width:480px){
+  .sv-chip-name{font-size:13px;}
+}
+
+/* ---------- >=760px: three columns ---------- */
+@media (min-width:760px){
+  .sv-hero{padding-block:74px 0;}
+  .sv-chips{grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;}
+  /* 80% of the viewport, centred - the artwork is the widest element in the
+     hero from tablet up. No pixel ceiling, so it keeps that proportion as the
+     screen grows. Ratio and transparency unchanged; nothing crops it. The
+     >=1000px block below inherits this value rather than restating it. */
+  .sv-hero-art-img{max-width:80vw;}
+  .sv-hero-inner p{font-size:16px;}
+  .sv-hero-art{margin-top:12px;}
+}
+
+/* ---------- >=992px: the header gains its contact topbar (57/61px -> 108px),
+     so the hero's top clearance has to step up with it. Measured without
+     this: the headline sat 24px UNDER the header at 1024px. ---------- */
+@media (min-width:992px){
+  .sv-hero{padding-block:120px 0;}
+}
+
+/* ---------- >=1000px: four columns (two rows of links, not three) ---------- */
+@media (min-width:1000px){
+  .sv-hero{padding-block:clamp(128px, 8.9vw, 134px) 0;}
+  .sv-chips{grid-template-columns:repeat(4, minmax(0, 1fr)); gap:11px;}
+  .sv-chip{padding:11px 14px;}
+  .sv-chip-name{font-size:13.5px;}
+  .sv-hero-art{margin-top:16px;}
+  .sv-hero-nav{margin-top:16px; padding-bottom:22px;}
+}
+
+
+/* ==========================================================================
+   Responsive-feature items (.rf-*)
+   --------------------------------------------------------------------------
+   Moved here from css/pages/home.css. Two pages use these classes - the home
+   page's maintenance list and the Website Development page's "Built & Tested
+   Across All Devices" list - but only the home page loaded the stylesheet
+   that defined them, so on the service page the list rendered as flat text
+   with unstyled icons. common.css is loaded by both.
+   ========================================================================== */
+.rf-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; text-align:left;}
+.rf-item{
+  display:flex; align-items:flex-start; gap:16px; padding:18px 20px; border-radius:16px;
+  background:var(--card-bg); border:1px solid var(--border);
+  transition:transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.rf-item:hover{transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:rgba(0,217,200,0.35);}
+.rf-icon{
+  width:42px; height:42px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,217,200,0.12); color:var(--cyan-ink); font-size:17px;
+  transition:transform 0.3s var(--ease);
+}
+.rf-item:hover .rf-icon{transform:scale(1.1); background:linear-gradient(135deg, var(--cyan), var(--violet)); color:#fff;}
+/* The text half of an .rf-item, and the centred intro block the grid sits
+   under. Both were left behind in home.css by the earlier move, so the
+   Website Development page still rendered this heading at default h3 size
+   and the item text at body size. */
+.rf-text h3{font-size:14.5px; margin-bottom:4px; color:var(--navy);}
+.rf-text p{font-size:13px; margin-bottom:0; line-height:1.55;}
+.responsive-content{max-width:900px; margin:0 auto; text-align:center;}
+.responsive-heading{font-size:clamp(24px,3vw,30px); margin-bottom:12px;}
+.responsive-lede{font-size:16px; max-width:640px; margin:0 auto var(--sp-5);}
+@media (max-width:600px){
+.rf-grid{grid-template-columns:minmax(0, 1fr);}
+}
+
+/* ==========================================================================
+   Featured / case-study tick lists (.featured-list)
+   --------------------------------------------------------------------------
+   Used by the home page's Featured Project card and the Projects page's
+   case-study card. Defined only in home.css before, so the Projects page
+   rendered it as an unstyled bullet list. The page-scoped overrides under
+   #featured-project stay in home.css.
+   ========================================================================== */
+.featured-list{margin:18px 0 26px; display:grid; gap:10px; list-style:none; padding:0;}
+.featured-list li{display:flex; align-items:center; gap:10px; font-size:14.5px; color:var(--text);}
+.featured-list i{color:var(--mint);}
+
+/* ---------- Floating contact button: keep it clear of body copy -----------
+   .contact-fab is fixed bottom-right. At >=1024px the container's side
+   margins keep it off the text column (measured: zero overlapping elements
+   across the service pages). On a phone the column is full-width, so the
+   button covered body copy - 36 to 133 overlapping elements per service
+   page at 375px and 390px, up to its full 58px width across a line, which is
+   what hid the end of step 04 in the Custom Business Software process.
+
+   Rather than reposition the button or carve a gutter out of every text
+   block, it now follows the navbar: tucked while the reader scrolls down,
+   back on any upward scroll, and always shown at the top of the page and
+   within a screen of the bottom. Narrow screens only - desktop is untouched.
+   -------------------------------------------------------------------------- */
+@media (max-width:768px){
+  .contact-fab{
+    transition:transform 0.3s var(--ease), opacity 0.3s var(--ease);
+    will-change:transform;
+  }
+  .fab-tuck .contact-fab:not(.open){
+    transform:translateY(calc(100% + 24px));
+    opacity:0;
+    pointer-events:none;
+  }
+  /* An open menu is a deliberate interaction - never pull it away mid-use. */
+  .fab-tuck .contact-fab.open{transform:none; opacity:1;}
+}
+@media (prefers-reduced-motion: reduce){
+  .contact-fab{transition:none;}
+}
+
+/* ---------- Per-item icons on audience chips and problem cards ------------
+   Opt-in: only services whose data carries icon names and an icon_folder get
+   these (currently Custom Business Software). The text is the content and is
+   always real HTML; the icon sits beside it and is decorative, with alt=""
+   so it is not announced.
+
+   The artwork is 320x213 on a white field, so it is boxed on a pale rounded
+   tile that reads as a deliberate chip on both the light chip background and
+   the card surface, rather than a white rectangle bleeding into them.
+   -------------------------------------------------------------------------- */
+.aud-chip.has-ico{gap:10px; padding-left:10px;}
+.aud-chip.has-ico::before{display:none;}   /* the icon replaces the cyan dot */
+.aud-ico, .pa-ico{flex:0 0 auto; display:block;}
+.aud-ico img, .pa-ico img{display:block; width:100%; height:100%; object-fit:contain;}
+.aud-ico{
+  width:34px; height:34px; border-radius:9px; overflow:hidden;
+  background:#fff; border:1px solid var(--border);
+}
+.pa-head{display:flex; align-items:center; gap:11px; margin-bottom:8px;}
+.pa-head .tag{margin-bottom:0;}
+.pa-ico{
+  width:40px; height:40px; border-radius:10px; overflow:hidden;
+  background:#fff; border:1px solid var(--border);
+}
+
+@media (max-width:768px){
+  /* Chips wrap to two lines on a phone; the icon keeps its size so the art
+     stays legible, and the 44px tap target is unchanged. */
+  .aud-chip.has-ico{gap:9px;}
+  .aud-ico{width:30px; height:30px; border-radius:8px;}
+  .pa-ico{width:36px; height:36px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .aud-chip.has-ico{transition:none;}
 }

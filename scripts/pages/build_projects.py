@@ -55,13 +55,34 @@ SCHEMA = '''<script type="application/ld+json">
 
 
 # ---------------------------------------------------------------------------
-# The eight service categories. `label` is the filter button, `intro` is the
+# The demo-library categories. Which of these actually render is governed
+# by SERVICE_REGISTRY, so the count shown on the page follows the registry
+# rather than this list. `label` is the filter button, `intro` is the
 # one-line explanation shown under the bar when that category is selected.
 # ---------------------------------------------------------------------------
 # (key, Font Awesome icon, filter-button label, one-line intro)
+# Concept visual drawn in CSS, for a card whose subject has no honest
+# photograph in the project. The card already supplies the browser chrome
+# (.mock-browser-bar), so this is only the 140px body.
+#
+# Used by "Landing Page Development": the two landing-page photographs both
+# fail an accuracy check - services/landing_page carries real trademarks
+# (Google, Microsoft, airbnb, HubSpot, Slack) and projects/landing_page_
+# development shows the invented brand "Growvance". This names nothing and
+# measures nothing.
+LANDING_CONCEPT_VISUAL = (
+    '<div class="pf-mock pf-mock-landing" role="img"'
+    ' aria-label="Abstract diagram of a landing page: a headline, a single'
+    ' call-to-action button and three supporting blocks">'
+    '<span class="pf-m-h"></span>'
+    '<span class="pf-m-sub"></span>'
+    '<span class="pf-m-cta"></span>'
+    '<span class="pf-m-row"><i></i><i></i><i></i></span>'
+    '</div>')
+
 CATEGORIES = [
-    ("all", "fa-solid fa-border-all", "All Demos",
-     "Demonstration projects across all eight DeepAbi services, built to show what each service produces. These are our own builds and concepts &mdash; the one piece of client work on this page is the featured story above."),
+    ("all", "fa-solid fa-border-all", "All Concepts",
+     "Planned concepts across our service areas. These are illustrative designs, not delivered client projects or working demonstrations."),
     ("website-development", "fa-solid fa-window-maximize", "Website Development",
      "Public-facing sites &mdash; business, restaurant, corporate and portfolio &mdash; built to explain what an organisation does and make contact straightforward."),
     ("web-applications", "fa-solid fa-table-columns", "Web Applications",
@@ -141,7 +162,7 @@ DEMOS = [
          desc="A polished small business website concept for a consulting practice.",
          features=["Practice and expertise pages", "Team and credentials section", "Enquiry-led contact route"],
          img=("professional_services_site", "assets/images/projects"),
-         alt="Screenshot of a professional services website built by DeepAbi",
+         alt="Photograph of a team reviewing a website on screen, used as a concept illustration",
          action="View Live Demo", url=None),
     dict(cat="website-development", subcat="business-websites",
          name="Restaurant &amp; Caf&eacute; Website",
@@ -154,8 +175,12 @@ DEMOS = [
          name="Corporate Website",
          desc="A multi-department organisation with several product lines, structured so each division has a home without fragmenting the brand.",
          features=["Department and division sections", "Careers and press areas", "Consistent brand system"],
-         img=("corporate_website_design", "assets/images/projects"),
-         alt="Design concept for a multi-department corporate website",
+         # Was projects/corporate_website_design, whose screen shows invented
+         # figures (128,430 users, +24.6% growth, 92% uptime, 78% satisfaction).
+         # On a DeepAbi card those read as results. This asset carries no
+         # numbers and names the subject directly.
+         img=("corporate_websites", "assets/images/services"),
+         alt="Concept graphic for corporate websites, showing multi-device layout and structure",
          action="View Live Demo", url=None),
     # restored from git (was "Enterprise Website Framework")
     dict(cat="website-development", subcat="corporate-websites",
@@ -163,15 +188,19 @@ DEMOS = [
          desc="A scalable enterprise website framework designed for multi-region content.",
          features=["Multi-region content structure", "Shared component library", "Role-based content editing"],
          img=("enterprise_website_framework", "assets/images/projects"),
-         alt="Screenshot of an enterprise website framework built by DeepAbi",
+         alt="Concept illustration of a multi-site enterprise dashboard",
          action="View Live Demo", url=None),
     # restored from git (was "Landing Page Development")
     dict(cat="website-development", subcat="landing-pages",
          name="Landing Page Development",
          desc="High-conversion landing page development built for a single campaign goal.",
          features=["One goal, one call to action", "Fast mobile load", "Lead capture form"],
-         img=("landing_page_development", "assets/images/projects"),
-         alt="Screenshot of a product launch landing page built by DeepAbi",
+         # Was projects/landing_page_development, which shows the invented
+         # brand "Growvance"; its alt also claimed the page was "built by
+         # DeepAbi", which is untrue of a planned concept.
+         img=("corporate_websites", "assets/images/services"),
+         alt="",
+         visual=LANDING_CONCEPT_VISUAL,
          action="View Live Demo", url=None),
     dict(cat="website-development", subcat="portfolio-websites",
          name="Creative Portfolio Website",
@@ -211,8 +240,8 @@ DEMOS = [
     dict(cat="mobile-applications", name="Field Service Job App",
          desc="Today's jobs for an engineer on the road: directions, checklist, photos and a signature captured at the door.",
          features=["Job list and directions", "Photo and signature capture", "Works offline, syncs later"],
-         img=("mobile_portrait", "assets/images/projects"),
-         alt="Concept screens for a field service job mobile app",
+         img=("application_development", "assets/images/services"),
+         alt="Illustration of an application development cycle: a phone screen, an app launching, a testing checklist and a developer at a desk linked in a loop",
          action="View App Preview", url=None),
     dict(cat="mobile-applications", name="Class &amp; Membership App",
          desc="A studio or club timetable in the member's pocket — book a place, see what is booked, get reminded.",
@@ -251,8 +280,8 @@ DEMOS = [
     dict(cat="custom-software", name="Job Tracking System",
          desc="Every job from enquiry to completion, with an owner at each stage and an answer to &ldquo;where is it now?&rdquo; that does not require asking.",
          features=["Stage-by-stage ownership", "Deadline and overdue views", "History on every job"],
-         img=("tablet_portrait", "assets/images/projects"),
-         alt="Concept interface for a job tracking system",
+         img=("custom_business_software", "assets/images/services"),
+         alt="Illustration of software built to order: miniature builders arranging coloured blocks into a board on a desktop screen",
          action="View Live Demo", url=None),
     dict(cat="custom-software", name="Multi-Stage Approval Workflow",
          desc="A request that needs three sign-offs in the right order, with approval limits applied by the system rather than remembered.",
@@ -265,8 +294,8 @@ DEMOS = [
     dict(cat="saas-products", name="Subscription Product Starter",
          desc="The parts a product needs before its first paying customer: sign-up, plan selection, payment and plan changes.",
          features=["Self-serve onboarding", "Plans, upgrades and cancellation", "Billing gateway integration"],
-         img=("website-development-workspace", "assets/images/services"),
-         alt="Concept interface for a subscription product sign-up and billing flow",
+         img=("saas_product_development", "assets/images/services"),
+         alt="Illustration of a subscription software product: a tiered platform with a dashboard, user accounts and cloud services",
          action="View Live Demo", url=None),
     dict(cat="saas-products", name="Team Workspace &amp; Admin Console",
          desc="Each customer organisation gets its own workspace and members; the product owner gets a console to support them.",
@@ -285,8 +314,12 @@ DEMOS = [
     dict(cat="ai-automation", name="Invoice &amp; Document Extraction",
          desc="Supplier invoices read automatically, the fields that matter pulled out, and anything uncertain flagged for a person.",
          features=["Field extraction from PDFs", "Confidence flagging", "Human review before commit"],
-         img=("landing_page", "assets/images/services"),
-         alt="Concept interface for automated invoice and document data extraction",
+         # Was services/landing_page, which carries real third-party
+         # trademarks on its screen; it also had nothing to do with document
+         # extraction. No asset in the project depicts document processing -
+         # this is a neutral software-build photograph until one exists.
+         img=("ai_automation", "assets/images/services"),
+         alt="Illustration of automated workflows: a humanoid robot at the centre of linked screens showing data moving between connected systems",
          action="View Automation Demo", url=None),
     dict(cat="ai-automation", name="Scheduled Report Automation",
          desc="The Monday figures currently assembled by hand from three systems, compiled on schedule and sent out.",
@@ -307,14 +340,17 @@ DEMOS = [
     dict(cat="software-maintenance", name="Dashboard: Performance Improvement",
          desc="A worked example of a reporting screen that slowed as data grew, traced to its queries and indexes rather than re-built.",
          features=["Query and index profiling", "Before and after timings recorded", "No feature change required"],
-         img=("web_application_development", "assets/images/projects"),
-         alt="Concept illustration of a performance improvement to an existing reporting dashboard",
+         img=("cloud_maintenance", "assets/images/services"),
+         alt="Illustration of cloud hosting and maintenance: miniature engineers servicing server racks cabled to a glowing cloud",
          action="View Improvements", url=None),
     dict(cat="software-maintenance", name="Enquiry Form: Documented Bug Fix",
          desc="A worked example of a fault reported, reproduced, traced to its cause and fixed — with the reasoning written down.",
          features=["Reproduction steps recorded", "Root cause, not a workaround", "Regression test added"],
-         img=("landing_page_development", "assets/images/projects"),
-         alt="Concept illustration of a documented bug fix to an existing enquiry form",
+         # Was projects/landing_page_development - the invented "Growvance"
+         # brand, and a landing page has nothing to do with a bug fix. This
+         # asset's own artwork names bug fixes and carries no figures.
+         img=("website_maintenance", "assets/images/services"),
+         alt="Concept graphic for website maintenance work, including bug fixes and updates",
          action="View Improvements", url=None),
 ]
 
@@ -353,15 +389,15 @@ def demo_card(d):
                   f' <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>')
     else:
         # No verified destination exists, so there is no button and no href.
-        badge = '<span class="coming-soon-badge">Planned Demo</span>'
+        badge = '<span class="coming-soon-badge">Planned Concept</span>'
         action = ('\n            <p class="pf-status"><i class="fa-solid fa-clock" aria-hidden="true"></i>'
-                  ' Planned demo &mdash; not yet built or published.</p>')
+                  ' Planned concept &mdash; not yet built or published.</p>')
 
     return f'''
         <article class="project-card pf-card" data-cat="{_card_cat(d)}">
           <div class="mock-wrap">{badge}
             <div class="mock-browser"><div class="mock-browser-bar"><span></span><span></span><span></span></div>
-            {picture(name, d["alt"], 1100, 620, folder, css_class="mock-browser-body-img")}
+            {d.get("visual") or picture(name, d["alt"], 1100, 620, folder, css_class="mock-browser-body-img")}
             </div>
           </div>
           <div class="project-card-body">
@@ -396,10 +432,12 @@ def category_card(key, icon, label, intro):
     first = next(d for d in VISIBLE_DEMOS if d["cat"] == key)
     name, folder = first["img"]
     n = DEMO_COUNT.get(key, 0)
-    plural = "demo" if n == 1 else "demos"
+    # "demos" implied something built and viewable. Every entry in DEMOS has
+    # url=None, i.e. nothing is published, so the badge says what they are.
+    plural = "concept" if n == 1 else "concepts"
     return f'''
         <button type="button" class="project-card pf-card pf-cat-card" data-goto="{key}">
-          <span class="mock-wrap"><span class="coming-soon-badge">{n} {plural}</span>
+          <span class="mock-wrap"><span class="coming-soon-badge">{n} planned {plural}</span>
             <span class="mock-browser"><span class="mock-browser-bar"><span></span><span></span><span></span></span>
             {picture(name, "", 1100, 620, folder, css_class="mock-browser-body-img")}
             </span>
@@ -447,13 +485,30 @@ demo_cards = "\n".join(demo_card(d) for d in VISIBLE_DEMOS)
 
 if SINGLE_CATEGORY:
     seo_title = "Website Development Projects & Demos | DeepAbi Innovations"
-    seo_desc = ("DeepAbi Innovations website projects and demos \u2014 business, corporate, "
+    seo_desc = ("DeepAbi Innovations delivered projects and planned concepts \u2014 business, corporate, "
                 "landing page and portfolio websites, with maintenance, SEO and performance work.")
 else:
-    seo_title = "Software Development Demo Projects | DeepAbi Innovations"
-    seo_desc = ("DeepAbi Innovations demo projects by service \u2014 websites, web and mobile "
-                "applications, desktop tools, custom software, SaaS products, AI automation and "
-                "software maintenance.")
+    # The page has two distinct halves and the metadata has to reflect both, in
+    # the order a visitor meets them: the "Delivered client work" section comes
+    # first, then "Planned concepts".
+    #
+    # An earlier title ("Concept Projects by Service") described only the second
+    # half and so understated the real work. The opposite error is worse, so the
+    # wording below is deliberately constrained:
+    #   * exactly ONE project has been delivered, so the description names that
+    #     single piece of work rather than using a plural that implies a
+    #     portfolio;
+    #   * the client is not named anywhere on the page - only the industry is -
+    #     so the description names the industry too;
+    #   * "clearly labelled concept designs" keeps the second half honestly
+    #     separated, matching the on-page line "illustrative designs, not
+    #     delivered client projects or working demonstrations".
+    # Do not pluralise the client work here until a second project has actually
+    # been delivered and the page shows it.
+    seo_title = "Client Work &amp; Concept Projects | DeepAbi Innovations"
+    seo_desc = ("DeepAbi's delivered client work \u2014 a website for a commercial hardware "
+                "and industrial supplier \u2014 plus clearly labelled concept designs across "
+                "our other services.")
 
 if SINGLE_CATEGORY:
     library_lede = ("Demonstration website projects &mdash; business, corporate, landing page "
@@ -463,7 +518,7 @@ if SINGLE_CATEGORY:
         # styling, the mobile scroll behaviour and the keyboard handling are
         # shared rather than duplicated.
         browse_controls = (
-            '\n      <nav class="pf-filter" aria-label="Filter demos by website type" data-reveal>\n'
+            '\n      <nav class="pf-filter" aria-label="Filter planned concepts by website type" data-reveal>\n'
             '        <div class="pf-filter-scroll" id="pfFilter">\n'
             + website_filter_buttons + '\n'
             '        </div>\n'
@@ -478,18 +533,18 @@ if SINGLE_CATEGORY:
         browse_controls = ""
         empty_state = ""
 else:
-    library_lede = ("Demonstration projects organised by service &mdash; websites, web and "
-                    "mobile applications, desktop tools, custom software, SaaS products, "
-                    "automation and maintenance work.")
+    library_lede = ("Concept designs showing the kinds of project we build, organised by "
+                    "service. These are illustrative interfaces, not delivered client work "
+                    "and not working demonstrations \u2014 none is yet built or published.")
     browse_controls = (
-        '\n      <nav class="pf-filter" aria-label="Filter demos by service" data-reveal>\n'
+        '\n      <nav class="pf-filter" aria-label="Filter planned concepts by service" data-reveal>\n'
         '        <div class="pf-filter-scroll" id="pfFilter">\n'
         + filter_buttons + '\n'
         '        </div>\n'
         '      </nav>\n\n'
         '      <p class="pf-intro" id="pfIntro" aria-live="polite" data-reveal>'
         + all_intro + '</p>\n\n'
-        '      <!-- All Demos view: the public services as introduction cards.\n'
+        '      <!-- All Concepts view: the public services as introduction cards.\n'
         '           Choosing one swaps this index for that service\'s demo cards. -->\n'
         '      <div class="grid-3 pf-cats pf-grid" id="pfCats" data-reveal>\n'
         + category_cards + '\n      </div>\n')
@@ -499,23 +554,52 @@ else:
         'need</a>.</p>')
 
 body = f'''
-  <div class="page-header">
-    <div class="container">
-      <span class="eyebrow cyan">Our Work</span>
-      <h1>Projects &amp; Success Stories</h1>
-      <p>We're a young, senior-led website development company building our public case-study library one launch at a time. Here's our featured success story and current project types &mdash; from small business website builds to custom web application development.</p>
+  <div class="page-header ph-split" id="projects-hero">
+    <!-- The decorative mesh-blob backdrop was removed here. .hero-bg /
+         .mesh-blob are defined only in css/pages/home.css and
+         css/pages/services.css, neither of which this page loads, so the
+         markup rendered three empty, style-less divs and nothing else.
+         To bring the effect back, move those rules into css/common.css
+         rather than re-adding the markup here. -->
+    <div class="container ph-split-grid">
+      <div class="ph-copy">
+        <span class="eyebrow cyan">Our Work</span>
+        <h1>Projects &amp; <span class="ph-grad">Success Stories</span></h1>
+        <p>Explore our delivered client work and the concepts we are building next.</p>
+        <div class="ph-actions">
+          <a href="#delivered-client-work" class="btn btn-accent">View Client Work <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="contact.html" class="btn btn-secondary">Discuss Your Project</a>
+        </div>
+      </div>
+      <div class="ph-art">
+        {picture("deepabi-project-monitor",
+                 "A visual recreation of the HM Unique Electricals website shown on a desktop monitor and a phone",
+                 1000, 667, "assets/images/projects", css_class="ph-art-img", eager=True)}
+      </div>
     </div>
   </div>
 
   <!-- FEATURED CASE STUDY -->
-  <!-- PROTECTED: real client work, reproduced verbatim from the deployed
-       page. Do not edit the content, imagery, layout or links below. -->
-  <div class="section" style="padding-bottom:0;">
+  <!-- PROTECTED: real client work. The copy below is reproduced verbatim from
+       the deployed page - do not edit it. The visual is a screenshot of the
+       live site captured from https://hmunique.com/ and linked to it, which
+       replaced an abstract mockup illustration. This is the one delivered
+       project, so it must stay visually distinct from the planned concepts:
+       never substitute a service illustration here. -->
+  <div class="section" id="delivered-client-work" style="padding-bottom:0;">
     <div class="container">
+      <div class="section-head center" data-reveal>
+        <h2>Delivered client work</h2>
+        <p style="margin:0 auto;">Projects built and handed over for a paying client.</p>
+      </div>
       <div class="featured-case" data-reveal>
         <div class="featured-case-visual">
           <span class="launch-badge"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Launched 2025</span>
-          {picture("featured-cardsession-platform", "Abstract mockup illustration of a commercial hardware and industrial supply website", 700, 475, "assets/images/projects")}
+          <a class="featured-case-link" href="https://hmunique.com/" target="_blank" rel="noopener noreferrer"
+             aria-label="Visit the live HM Unique website, hmunique.com, in a new tab">
+            {picture("hmunique-live-site", "Screenshot of the HM Unique home page, showing the site header, navigation and the Electricals banner", 800, 550, "assets/images/projects")}
+            <span class="featured-case-cue"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Visit hmunique.com</span>
+          </a>
         </div>
         <div class="featured-case-copy">
           <span class="eyebrow mint">Featured Success Story</span>
@@ -576,7 +660,7 @@ body = f'''
   <div class="section section-alt">
     <div class="container">
       <div class="section-head center" data-reveal>
-        <h2>What We Build</h2>
+        <h2>Planned concepts</h2>
         <p style="margin:0 auto;">{library_lede}</p>
         <p style="margin:8px auto 0;"><a class="inline-link" href="service-website-development.html">What our website development includes</a></p>
       </div>
@@ -607,6 +691,7 @@ page(
     body=body,
     extra_css='<link rel="stylesheet" href="css/pages/projects.css">',
     extra_js='<script src="js/pages/projects.js"></script>',
+    body_class="hero-dark",
     schema=SCHEMA,
     # Page-level keywords follow the same flags as everything else. Every term
     # in the full list named a service that is not public - software

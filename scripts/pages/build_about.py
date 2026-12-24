@@ -22,9 +22,11 @@ if WEBSITE_ONLY_MODE:
                     "businesses that need a technology partner they can actually reach "
                     "&mdash; not a ticketing queue.")
 else:
-    studio_intro = ("DeepAbi is a digital product and engineering studio. We build websites, "
-                    "software, and AI-powered solutions for businesses that need a technology "
-                    "partner they can actually reach \u2014 not a ticketing queue.")
+    studio_intro = ("DeepAbi is an AI, custom software and IT solutions company. We build "
+                    "business software, automate repetitive work, connect the tools a company "
+                    "already runs, and maintain the websites and applications it depends on "
+                    "\u2014 for businesses that want a technology partner they can actually "
+                    "reach, not a ticketing queue.")
 
 # The "Who We Are" illustration is temporarily hidden.
 #
@@ -77,6 +79,10 @@ CURRENT_STAGE_NEUTRAL = ("Building our foundation — focused on website develop
 current_stage_text = (CURRENT_STAGE_WITH_CLAIM if SHOW_UNCONFIRMED_CURRENT_STAGE_CLAIM
                       else CURRENT_STAGE_NEUTRAL)
 
+# NOTE: the "Who We Are" text/image block this flag controlled was replaced by
+# the Project Journey section further down. The flag, the picture() call and the
+# layout variables below are retained unchanged so the original block can be
+# reinstated verbatim if wanted, but nothing currently renders them.
 SHOW_WHO_WE_ARE_IMAGE = False
 
 WHO_WE_ARE_IMAGE = picture(
@@ -95,23 +101,126 @@ else:
     who_we_are_visual = ""
     about_intro_class = "container about-intro about-intro-text-only"
 
+# ---------------------------------------------------------------------------
+# Project journey - the five stages a DeepAbi project moves through.
+#
+# Each tuple is (slug, title, description, alt text, intrinsic width, intrinsic
+# height). The artwork lives at assets/images/about/<fmt>/deepabi-journey-
+# <slug>.<fmt> in AVIF, WebP and PNG; picture() emits the sources that exist and
+# falls back to PNG. Dimensions are the real intrinsic sizes - "discover" is
+# square while the other four are 3:2 - so the browser reserves the right box
+# and nothing is stretched. The stage numbers, headings, descriptions and the
+# connecting path are HTML/CSS/SVG, not baked into the images.
+JOURNEY = [
+    ("discover", "Discover",
+     "Understand the business, its users, and the way work is done today.",
+     "Notebook, checklist and magnifying glass representing a discovery phase",
+     800, 800),
+    ("design", "Design",
+     "Plan the experience and the system around those needs.",
+     "Browser layout being drawn with a pencil and colour swatches",
+     800, 533),
+    ("build", "Build",
+     "Develop the solution and connect it to the tools around it.",
+     "Laptop showing code beside linked component blocks",
+     800, 533),
+    ("launch", "Launch",
+     "Test it, refine what needs refining, and release it.",
+     "Dashboard with a completed check mark and a rocket lifting off",
+     800, 533),
+    ("improve", "Improve",
+     "Maintain and support it, and keep evolving it as the business changes.",
+     "Laptop showing a rising chart inside a continuous cycle arrow",
+     800, 533),
+]
+
+_stage_rows = []
+for _n, (_slug, _title, _desc, _alt, _w, _h) in enumerate(JOURNEY, 1):
+    _img = picture(f"deepabi-journey-{_slug}", _alt, _w, _h,
+                   "assets/images/about", css_class="pj-art")
+    _stage_rows.append(
+        f'          <li class="pj-stage pj-stage-{_n}">\n'
+        f'            <div class="pj-media">{_img}</div>\n'
+        f'            <span class="pj-node" aria-hidden="true">{_n:02d}</span>\n'
+        f'            <div class="pj-copy">\n'
+        # The badge carries the number visually; repeating "Step N" as text
+        # beside it reads as clutter. It stays in the heading for screen
+        # readers, where the badge (aria-hidden) says nothing.
+        f'              <h3 class="pj-title">'
+        f'<span class="sr-only">Step {_n}: </span>{_title}</h3>\n'
+        f'              <p class="pj-desc">{_desc}</p>\n'
+        f'            </div>\n'
+        f'          </li>\n')
+journey_stages = "".join(_stage_rows)
+
 body = f'''
-  <div class="page-header">
-    <div class="container">
-      <span class="eyebrow cyan">About DeepAbi</span>
-      <h1>Who we are</h1>
-      <p>A focused technology studio engineering digital excellence, with a long-term, partnership-driven mindset.</p>
-      <p>Our <a class="inline-link" href="service-website-development.html">website development services</a> support businesses in Mogappair, Nolambur and Anna Nagar.</p>
+  <div class="page-header ph-split ab-hero" id="about-hero">
+    <!-- The decorative mesh-blob backdrop was removed here. .hero-bg /
+         .mesh-blob are defined only in css/pages/home.css and
+         css/pages/services.css, neither of which this page loads, so the
+         markup rendered three empty, style-less divs and nothing else.
+         To bring the effect back, move those rules into css/common.css
+         rather than re-adding the markup here. -->
+    <div class="container ph-split-grid">
+      <div class="ph-copy">
+        <span class="eyebrow cyan">About DeepAbi</span>
+        <p class="ab-label">Who we are</p>
+        <h1>Engineers and designers, working as <span class="ph-grad">one team</span></h1>
+        <p>We build AI, custom software and connected business tools &mdash; and stay close after launch.</p>
+        <p class="ab-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Based in Chennai. Working with businesses across the city.</p>
+        <div class="ph-actions">
+          <a href="contact.html" class="btn btn-accent">Discuss Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="services.html" class="btn btn-secondary">Explore Services</a>
+        </div>
+      </div>
+      <div class="ph-art">
+        {picture("deepabi-about-illustration",
+                 "Three linked interface panels representing design, data and connected systems",
+                 742, 481, "assets/images/about", css_class="ph-art-img", eager=True)}
+      </div>
+      <ul class="ab-pillars">
+        <li><i class="fa-solid fa-code ab-pillar-icon" aria-hidden="true"></i>
+          <div><h2 class="ab-pillar-title">Build</h2><p>Create the right software for your business.</p></div></li>
+        <li><i class="fa-solid fa-layer-group ab-pillar-icon" aria-hidden="true"></i>
+          <div><h2 class="ab-pillar-title">Connect</h2><p>Bring your tools and processes together.</p></div></li>
+        <li><i class="fa-solid fa-headset ab-pillar-icon" aria-hidden="true"></i>
+          <div><h2 class="ab-pillar-title">Support</h2><p>Stay with you after launch to keep things running smoothly.</p></div></li>
+      </ul>
     </div>
   </div>
 
-  <div class="section">
-    <div class="{about_intro_class}" data-reveal>
-{who_we_are_visual}      <div>
-        <span class="eyebrow">Who We Are</span>
-        <h2 style="font-size:28px; margin-bottom:16px;">Engineers and designers, working as one team</h2>
-        <p style="margin-bottom:14px;">{studio_intro}</p>
+  <!-- HOW WE WORK / PROJECT JOURNEY -->
+  <div class="section pj-section">
+    <div class="container">
+      <div class="section-head center pj-head" data-reveal>
+        <!-- <span class="eyebrow">How we work</span> -->
+        <h2>The project journey</h2>
+        <p>{studio_intro}</p>
 {team_claim_paragraph}
+      </div>
+
+      <div class="pj-track" data-reveal>
+        <svg class="pj-path" viewBox="0 0 1000 68" preserveAspectRatio="none"
+             aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="pjGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00D9C8"/>
+              <stop offset="52%" stop-color="#8B5CF6"/>
+              <stop offset="100%" stop-color="#00D9C8"/>
+            </linearGradient>
+          </defs>
+          <path d="M100,62 C 150,62 250,6 300,6 C 350,6 450,62 500,62 C 550,62 650,6 700,6 C 750,6 850,62 900,62"
+                fill="none" stroke="url(#pjGrad)" stroke-width="2.5"
+                stroke-linecap="round" stroke-dasharray="1 9"
+                vector-effect="non-scaling-stroke"/>
+          <circle cx="200" cy="30" r="3.5" fill="#FFB000" vector-effect="non-scaling-stroke"/>
+          <circle cx="400" cy="38" r="3.5" fill="#FFB000" vector-effect="non-scaling-stroke"/>
+          <circle cx="600" cy="30" r="3.5" fill="#FFB000" vector-effect="non-scaling-stroke"/>
+          <circle cx="800" cy="38" r="3.5" fill="#FFB000" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <ol class="pj-stages">
+{journey_stages}        </ol>
       </div>
     </div>
   </div>
@@ -125,7 +234,7 @@ body = f'''
       <div class="mv-grid">
         <div class="mv-card">
           <div class="mv-image">
-            {picture("mission", "Illustration representing DeepAbi's mission of driving economic empowerment", 380, 253, "assets/images/about")}
+            {picture("deepabi_mission", "Illustration of paperwork on a desk giving way to a digital workflow &mdash; document, schedule and approval steps &mdash; on a laptop and tablet", 380, 253, "assets/images/about")}
           </div>
           <h3 class="mv-heading">Mission</h3>
           <p class="mv-catchline">{MISSION}</p>
@@ -133,7 +242,7 @@ body = f'''
         </div>
         <div class="mv-card">
           <div class="mv-image">
-            {picture("vision", "Illustration representing DeepAbi's vision of ambition beyond imagination", 380, 253, "assets/images/about")}
+            {picture("deepabi_vision", "Illustration of a lit pathway of small businesses &mdash; a shop, a warehouse and a cafe &mdash; leading towards a sunrise, with a team at work alongside", 380, 253, "assets/images/about")}
           </div>
           <h3 class="mv-heading">Vision</h3>
           <p class="mv-catchline">{VISION_HEADLINE}</p>
@@ -196,11 +305,11 @@ body = f'''
           <h3>Startup</h3>
           <p>{current_stage_text}</p>
         </div>
-        <div class="vtimeline-item future">
+        <div class="vtimeline-item">
           <div class="vtimeline-dot"></div>
-          <span class="stage-pill next">Next</span>
+          <span class="stage-pill next">Now</span>
           <h3>AI &amp; Automation</h3>
-          <p>Expanding into AI-powered features and workflow automation built directly into client products.</p>
+          <p>AI and workflow automation are part of what we build today &mdash; document handling, routing and routine reporting, with a person reviewing the decisions that matter.</p>
         </div>
         <div class="vtimeline-item future">
           <div class="vtimeline-dot"></div>
@@ -246,9 +355,12 @@ body = f'''
 page(
     filename="about.html",
     active="about",
-    title="About DeepAbi Innovations | Website Development Company in Chennai",
-    description="The mission, vision and values behind DeepAbi Innovations — a website development company in Chennai building digital products that create real economic opportunity.",
+    title="About DeepAbi Innovations | Software Company in Chennai",
+    description="The mission, values and project journey behind DeepAbi Innovations — a Chennai company building websites, e-commerce, business software, apps and AI automation.",
+    extra_keywords="about DeepAbi Innovations, software company Chennai about us, "
+                   "how we work software development Chennai, Chennai software development process",
     body=body,
     extra_css='<link rel="stylesheet" href="css/pages/about.css">',
+    body_class="hero-dark",
     schema=SCHEMA,
 )

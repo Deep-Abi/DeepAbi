@@ -12,6 +12,38 @@ Content rules baked into this data:
   * Images are temporary re-uses of existing project assets. Each entry names an
     (image, folder) pair — swapping in a real photograph later means changing
     those two strings, nothing else.
+
+WHICH FIELDS ARE ACTUALLY RENDERED
+----------------------------------
+Only these keys in this file reach a built page:
+
+    "audience"        -> the "Who this is for" list
+    "use_cases"       -> the "Problems this addresses" list
+    "icon_folder"     -> asset folder for per-item icons, where approved ones exist
+    "sections_style"  -> "showcase" swaps those two sections for the two-column
+                         numbered layout and the before/after rows
+                         (audience_showcase() / before_after() in build_site.py)
+    "audience_figure" -> showcase only: the illustration beside the numbered list
+    "before_after"    -> showcase only: replaces "use_cases" for that page
+
+read via ``SERVICE_FACTS`` in build_service_pages.py and
+build_website_development.py.
+
+Every other key here — including "seo_title", "seo_desc", "keywords", "card",
+"name", "icon", "hero_line", "what_is" and "build" — is
+NOT read by any builder. The live equivalents are:
+
+    page titles / descriptions / keywords -> the SERVICES list in
+                                             build_service_pages.py, and the
+                                             page() call in
+                                             build_website_development.py
+    menu and card wording                 -> SERVICE_REGISTRY and
+                                             SERVICES_MENU in build_site.py
+
+These copies have already drifted from the live values. Editing them changes
+nothing on the site, so edit the live locations above instead; this block is
+kept only as the reference data behind the rendered keys listed above. Do not
+trust the unused fields as a description of what the site currently says.
 """
 
 # key: slug used for the filename, the landing-page card anchor and cross-links.
@@ -23,8 +55,6 @@ SERVICES = [
         # Shown on the Services landing page and Home -> What We Build
         "card": "Professional websites for businesses, companies and brands — from landing pages and portfolios to complete corporate websites.",
         "hero_line": "Websites that make your business easy to find, easy to understand and easy to contact.",
-        "image": ("website-development-workspace", "assets/images/services"),
-        "image_alt": "Illustration of a website development workspace with component blocks",
         "what_is": [
             "A website is usually the first place a customer checks before they call, visit or buy. It has to load quickly, read clearly on a phone, explain what you do, and make getting in touch obvious.",
             "DeepAbi builds websites around those basics rather than around decoration — from a single focused landing page to a complete corporate site with multiple sections and departments.",
@@ -43,7 +73,38 @@ SERVICES = [
             ("Company", "A growing company needs a corporate site that explains its services, capabilities and contact channels to serious clients."),
             ("Professional", "A consultant, photographer or designer needs a portfolio that presents work properly and makes enquiries easy."),
         ],
-        "audience": ["Local and service businesses", "Distributors and traders", "Companies and corporates", "Studios and freelancers", "Startups launching a first site"],
+        # ---- Website Development: "Who this is for" and "Problems this
+        # addresses" ----------------------------------------------------------
+        # These two sections replaced the single merged audience_needs() list
+        # that used to stand here (six "A <business> needs ..." rows). The
+        # approved design splits them again: four numbered audience rows beside
+        # one illustration, then three problem/outcome cards. The old list is
+        # gone rather than kept alongside - both would have said the same thing
+        # twice, at different lengths.
+        "sections_style": "showcase",
+        "icon_folder": "assets/images/services/website_development",
+        # (label, icon name). Flat line icons, so the renderer frames them.
+        "audience": [
+            ("Businesses building an online presence", "businesses_building_online_presence"),
+            ("Retailers opening an online store", "retailers_opening_online_store"),
+            ("Campaigns needing a landing page", "campaigns_needing_landing_page"),
+            ("Professionals showing their work", "professionals_showing_work"),
+        ],
+        # The right-hand illustration. Its screens carry their own headline and
+        # UI text, so nothing repeats that as an HTML overlay; alt= describes
+        # the image for readers who cannot see it.
+        "audience_figure": (
+            "responsive_website_devices",
+            "One website shown on a laptop and a phone side by side, both rendering the same page and headline at their own size",
+            900, 461,
+        ),
+        # (icon name, the problem, the outcome that replaces it). Illustrative
+        # situations, not delivered client work - the section lede says so.
+        "problem_outcomes": [
+            ("outdated_website", "An outdated site", "A modern, credible presence"),
+            ("frustrating_mobile_experience", "A frustrating mobile experience", "Pages that work on every screen"),
+            ("visitors_leave_without_contacting", "Visitors leave without contacting you", "Clear calls to action"),
+        ],
         "capabilities": [
             "Responsive, cross-device development", "SEO-ready structure from day one",
             "Performance and Core Web Vitals tuning", "Accessibility built in, not retrofitted",
@@ -60,8 +121,6 @@ SERVICES = [
         "icon": "fa-solid fa-table-columns",
         "card": "Browser-based applications that help businesses manage information, customers, operations and online services.",
         "hero_line": "Software your team opens in a browser to run the day-to-day work of the business.",
-        "image": ("web_application_development", "assets/images/projects"),
-        "image_alt": "Illustration representing a browser-based business application interface",
         "what_is": [
             "A web application is software that runs through a web browser. Instead of only reading information, people <em>do</em> things with it — log in, add records, check status, generate a report, approve a request.",
             "Nothing to install, and it works from an office computer, a laptop at home or a phone on site. That is usually the difference between a website and a web application: a website tells people about your business, a web application helps you run it.",
@@ -97,8 +156,6 @@ SERVICES = [
         "icon": "fa-solid fa-mobile-screen",
         "card": "Mobile apps designed around business services, customer experiences and everyday mobile workflows.",
         "hero_line": "Put your service in your customers' pocket — or your operations in your team's hand.",
-        "image": ("mobile_portrait", "assets/images/projects"),
-        "image_alt": "Illustration of a business application shown on a mobile phone screen",
         "what_is": [
             "A mobile application gives customers, employees or partners direct access to a service from their phone — booking, ordering, checking, updating or tracking, wherever they are.",
             "Not every business needs one. A mobile app earns its place when people use the service repeatedly, when they need it away from a desk, or when a phone's camera, location or notifications genuinely make the job easier.",
@@ -134,8 +191,6 @@ SERVICES = [
         "icon": "fa-solid fa-desktop",
         "card": "Software that runs on desktop computers for business operations, internal tools and specialized work.",
         "hero_line": "Software installed on the computers your team already uses, built for one job and built to do it well.",
-        "image": ("desktop", "assets/images/projects"),
-        "image_alt": "Illustration of business software running on a desktop computer",
         "what_is": [
             "A desktop application is a program installed directly on a computer, like the billing software at a counter or a tool that processes files in bulk. It runs whether or not the internet is working, and it can use the computer's own files, printers and hardware directly.",
             "This still matters. Plenty of real business work — billing, stock, reports, repetitive file handling — is faster and more reliable as a desktop tool than as a website.",
@@ -171,8 +226,6 @@ SERVICES = [
         "icon": "fa-solid fa-code",
         "card": "Software designed specifically around a company's unique processes, requirements and challenges.",
         "hero_line": "When your business does not work the way standard software expects, the software should change — not your business.",
-        "image": ("mission", "assets/images/about"),
-        "image_alt": "Abstract illustration representing purpose-built software design",
         "what_is": [
             "Off-the-shelf software is built for the average business. It fits most companies roughly and no company exactly. That is fine until the gap starts costing time — duplicate data entry, workarounds, five tools that do not talk to each other, a process that lives in one person's head.",
             "Custom software is designed around how your business actually works. You are not paying for features you will never use, and the parts you depend on every day get built properly.",
@@ -185,13 +238,46 @@ SERVICES = [
             ("fa-solid fa-plug", "System Integrations", "Existing tools connected so data stops being retyped."),
             ("fa-solid fa-screwdriver-wrench", "Business Utilities", "Small tools that remove a specific daily bottleneck."),
         ],
-        "use_cases": [
-            ("Today", "Orders arrive on WhatsApp, stock lives in Excel, delivery notes are on paper, and someone reconciles it all at the end of the week."),
-            ("Possible", "One purpose-built system where an order is entered once and flows through stock, delivery and reporting automatically."),
-            ("Growing team", "A process that worked with three people breaks at fifteen — custom software makes the process explicit instead of tribal knowledge."),
-            ("Integration", "Two systems the business already pays for are connected so information moves between them without manual copying."),
+        # This page's "Who this is for" and "Problems this addresses" sections
+        # use the approved showcase layout - audience_showcase() and
+        # before_after() in build_site.py - instead of the shared chip row and
+        # card grid. "sections_style" selects it; the other ten service pages
+        # are unaffected and still render through who_it_helps() /
+        # problems_addressed().
+        #
+        # Wording below is the approved copy and is deliberately terse: it is
+        # set as short labels beside an icon, not as sentences. The earlier
+        # longer "Today / Possible / Growing team / Integration" cards and the
+        # four longer audience chips were replaced by this set, not added to -
+        # keeping both would have stated the same four situations twice.
+        "sections_style": "showcase",
+        "icon_folder": "assets/images/services/custom_business_software",
+        "audience": [
+            ("No standard product fits", "no_standard_product_fits"),
+            ("Duplicate data entry", "duplicate_data_entry"),
+            ("Work scattered across tools", "work_scattered_across_tools"),
+            ("Systems do not connect", "systems_do_not_connect"),
         ],
-        "audience": ["Businesses with a process no product fits", "Teams doing heavy duplicate data entry", "Companies running on spreadsheets and messages", "Businesses paying for several tools that do not connect"],
+        # Right-hand illustration for the showcase layout: (name, alt, w, h).
+        # Its four labels - Orders, Spreadsheet, Approvals and the DeepAbi
+        # Custom Business Software hub - are drawn into the artwork, so they
+        # are not repeated as HTML. The alt text carries them for readers who
+        # cannot see the image.
+        "audience_figure": (
+            "custom_business_software_workflow",
+            "Diagram: orders, a spreadsheet, an approvals list and a reporting database all connect through one DeepAbi custom business software system at the centre",
+            800, 500,
+        ),
+        # ((situation today, icon), (what replaces it, icon)) - rendered as
+        # three before/after rows.
+        "before_after": [
+            (("Orders across chat and spreadsheets", "orders_across_chat_and_spreadsheets"),
+             ("One shared order workflow", "one_shared_order_workflow")),
+            (("Team relies on memory", "team_relies_on_memory"),
+             ("Clear roles and approvals", "clear_roles_and_approvals")),
+            (("Systems require copying", "systems_require_copying"),
+             ("Information flows between tools", "information_flows_between_tools")),
+        ],
         "capabilities": [
             "Requirement study before any code", "Built around your existing process",
             "Phased delivery, usable early", "Integration with current tools",
@@ -208,8 +294,6 @@ SERVICES = [
         "icon": "fa-solid fa-cloud",
         "card": "Online software platforms that users can access through subscriptions, accounts or recurring services.",
         "hero_line": "Turning a software idea into a product that many customers can sign up for and use online.",
-        "image": ("vision", "assets/images/about"),
-        "image_alt": "Abstract illustration representing a cloud-based software platform",
         "what_is": [
             "<strong>SaaS</strong> stands for <strong>Software as a Service</strong>. Instead of buying and installing software, customers create an account and use it online, usually paying monthly or yearly.",
             "The difference from a normal business application is who uses it. A business application serves one company. A SaaS product serves many customers at once, each with their own account and their own data kept separate — which changes how it has to be built from the very first decision.",
@@ -245,8 +329,6 @@ SERVICES = [
         "icon": "fa-solid fa-robot",
         "card": "AI-powered tools and automated workflows that help reduce repetitive work and improve business efficiency.",
         "hero_line": "Less retyping, less chasing, less copying between systems — so people spend time on work that needs judgement.",
-        "image": ("technology-stack-network", "assets/images/technology"),
-        "image_alt": "Illustration of connected systems representing automated workflows",
         "what_is": [
             "Most businesses lose hours a week to work nobody chose to do: copying enquiry details into a second system, renaming files, compiling the same report, answering the same question.",
             "Automation removes those steps. AI helps where the work involves reading, sorting or summarising information rather than following a fixed rule. Both are useful in specific places — neither is a reason to rebuild everything, and we will say so when a simple fix is the better answer.",
@@ -282,8 +364,6 @@ SERVICES = [
         "icon": "fa-solid fa-screwdriver-wrench",
         "card": "Ongoing support, fixes, improvements, optimization and updates for websites and software applications.",
         "hero_line": "Software is not finished at launch. It stays useful only if it keeps up with your business.",
-        "image": ("website_maintenance", "assets/images/services"),
-        "image_alt": "Illustration representing ongoing software maintenance and monitoring",
         "what_is": [
             "Browsers update, devices change, security issues are discovered, and your own business changes what it needs. Software that is never touched after launch slowly stops working properly — usually starting with the parts customers see.",
             "Maintenance keeps things working, keeps them secure, and adds the small improvements that come from actually using the software for a year.",
@@ -314,6 +394,23 @@ SERVICES = [
         "keywords": "software maintenance Chennai, software support Chennai, application maintenance Chennai, website maintenance Chennai",
     },
 ]
+
+SERVICES.append({
+    "slug": "integrations",
+    "name": "Integrations &amp; Modernisation",
+    "audience": [
+        "Businesses paying for tools that do not talk to each other",
+        "Teams keeping two systems in step by retyping",
+        "Companies with software that still works but is slow to change",
+        "Businesses holding the same customer in several places",
+    ],
+    "use_cases": [
+        ("Today", "An order is entered in one tool, the invoice raised in another and the customer record updated in a third \u2014 by hand, every time."),
+        ("Possible", "The record is entered once and appears in the others, with failures logged rather than passing silently."),
+        ("Duplicate data", "The same customer exists under three spellings across systems; one becomes the source of truth and the rest follow it."),
+        ("Ageing software", "Something built years ago still runs but is risky to change \u2014 assessed first, then improved with the smallest change that removes the constraint."),
+    ],
+})
 
 BY_SLUG = {s["slug"]: s for s in SERVICES}
 

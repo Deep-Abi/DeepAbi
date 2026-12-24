@@ -35,11 +35,20 @@ python3 build_technologies.py         # technologies.html
 python3 build_services.py             # services.html
 python3 build_website_development.py  # service-website-development.html
 python3 build_service_pages.py        # the other seven service-*.html pages
-python3 build_service_detail.py       # service-detail.html (redirect stub)
+python3 build_service_detail.py       # retired-URL redirect stubs (see note)
 python3 build_legal_and_seo.py        # privacy, terms, sitemap.xml, robots.txt, site.webmanifest
 ```
 
 Python 3 only; no third-party packages are needed.
+
+`build_service_detail.py` overwrites every retired URL with a `noindex`
+redirect stub pointing at the page that replaced it — currently
+`service-detail.html` → `service-website-development.html` and
+`service-consulting-design-qa.html` → `service-complete-it-services.html`.
+It must run **after** the generators that write those destinations (as the
+order above does): it refuses to write a stub whose destination file does not
+exist, rather than redirect visitors to a 404. Retired pages are not listed in
+`sitemap.xml`.
 
 `scripts/generate_images.py` is a separate, occasional tool for producing image
 derivatives. It is **not** part of the page build and should not be run as part

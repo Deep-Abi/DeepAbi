@@ -345,29 +345,6 @@ def tech_illustration():
     save_all(img, "technology", "technology-stack-network", 1200, 900)
 
 
-def avatar(name, initials, seed, tone):
-    w = h = 240
-    img = Image.new("RGB", (w, h), tone)
-    d = ImageDraw.Draw(img)
-    random.seed(seed)
-    d.ellipse([-40, -40, w+40, h+40], fill=tone)
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.ellipse([w*0.15, h*0.55, w*0.85, h*1.25], fill=(255, 255, 255, 235))
-    od.ellipse([w*0.30, h*0.18, w*0.70, h*0.58], fill=(255, 255, 255, 235))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-    d = ImageDraw.Draw(img)
-    try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-    except Exception:
-        font = ImageFont.load_default()
-    d.rectangle([0, h-34, w, h], fill=NAVY)
-    bbox = d.textbbox((0, 0), initials, font=font)
-    tw, th = bbox[2]-bbox[0], bbox[3]-bbox[1]
-    d.text(((w-tw)/2, h-34+(34-th)/2-4), initials, font=font, fill=WHITE)
-    save_all(img, "testimonials", name, 240, 240)
-
-
 def services_hero_illustration():
     """Professional illustration for the Services hero — a set of connected
     service modules (cards/icons) orbiting a central hub, symbolizing the
@@ -484,14 +461,16 @@ if __name__ == "__main__":
     # so re-running this script won't regenerate now-unused dead files.
     services_hero_illustration()
     team_collaboration()
-    service_visual("services", "website-development-workspace", VIOLET, CYAN, 1)
     featured_project()
     tech_illustration()
-    avatar("client-avatar-1", "AR", 21, (30, 41, 59))
-    avatar("client-avatar-2", "PK", 22, (76, 29, 149))
-    avatar("client-avatar-3", "SN", 23, (12, 74, 110))
-    avatar("client-avatar-4", "MJ", 24, (6, 78, 59))
-    # avatar-5/avatar-6 removed: only 4 testimonial slides are used on the site currently.
+    # Testimonial avatars are no longer generated. The four client-avatar-N
+    # images were placeholder portraits carrying invented initials (AR, PK,
+    # SN, MJ) for testimonials that do not exist - TESTIMONIALS in
+    # scripts/pages/build_home.py is deliberately empty, and the carousel only
+    # renders when a real, verified testimonial is added to it. Regenerating
+    # them put unused files back on disk every time this script ran. If a
+    # genuine testimonial is ever added, use a real photo the client has
+    # approved rather than restoring these placeholders.
     og_social_banner()
     favicon()
     print("done")

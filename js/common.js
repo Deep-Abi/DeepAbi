@@ -27,6 +27,7 @@ function initNavbar() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
 
+  const root = document.documentElement;
   let lastY = window.scrollY;
   let ticking = false;
 
@@ -34,11 +35,33 @@ function initNavbar() {
     const y = window.scrollY;
     navbar.classList.toggle('scrolled', y > 20);
 
-    if (y > lastY && y > 140) {
+    const goingDown = y > lastY && y > 140;
+
+    if (goingDown) {
       navbar.classList.add('nav-hidden');
     } else {
       navbar.classList.remove('nav-hidden');
     }
+
+    // The floating contact button is fixed bottom-right. On a phone the text
+    // column runs the full width, so the button sits on top of body copy -
+    // measured at 36-133 overlapping elements per service page at 375/390px,
+    // up to its full 58px width across a line. At >=1024px the container
+    // margins keep it clear of content (measured: zero overlaps), so only
+    // narrow screens tuck it away.
+    //
+    // It follows the navbar: out of the way while the reader is moving down
+    // the page, back the moment they scroll up, and always present at the top
+    // and within a screen of the bottom so it stays reachable at the end of a
+    // long read. The class goes on <html> so the rule is a single CSS block.
+    // The navbar waits until 140px so it does not flicker on small nudges near
+    // the top. The button has no such constraint and the overlaps measured
+    // without this were all in the first 1% of the page, so it tucks as soon
+    // as the reader actually starts moving down.
+    const nearBottom =
+      window.innerHeight + y >= document.documentElement.scrollHeight - 140;
+    root.classList.toggle('fab-tuck', y > lastY && y > 24 && !nearBottom);
+
     lastY = y;
     ticking = false;
   }
@@ -113,7 +136,13 @@ function initReveal() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.15, rootMargin: '0px 0px 10% 0px' });
+  // threshold 0 + a generous rootMargin: reveal as soon as ANY part of a block
+  // approaches the viewport, rather than waiting for 15% of it to be on screen.
+  // Measured at 0.15: scrolling quickly through the home page left 28 of 32
+  // blocks still at opacity 0, because tall sections never dwelt in view long
+  // enough for the callback. Content visibility should not depend on how fast
+  // somebody scrolls.
+  }, { threshold: 0, rootMargin: '0px 0px 25% 0px' });
   targets.forEach(el => observer.observe(el));
 
   // Failsafe: whatever happens, nothing stays invisible for long. Anything
@@ -126,7 +155,9 @@ function initReveal() {
       if (r.top < window.innerHeight && r.bottom > 0) { el.classList.add('in'); observer.unobserve(el); }
     });
   });
-  window.addEventListener('load', () => setTimeout(revealAll, 2500));
+  // Failsafe shortened from 2500ms. It is the backstop for anything the
+  // observer misses, and 2.5s of invisible content is too long to risk.
+  window.addEventListener('load', () => setTimeout(revealAll, 1200));
 }
 
 /* ---------- Animated counters ---------- */
@@ -252,6 +283,16 @@ function initServicesMenu() {
       setOpen(true);
       const first = panel.querySelector('a');
       if (first) first.focus();
+    }
+  });
+
+  // Escape was bound to the wrapper, so it only fired while focus was inside
+  // it. A pointer user who opened the panel by hovering had no way to dismiss
+  // it from the keyboard. Listening on the document covers both.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      if (wrap.contains(document.activeElement)) trigger.focus();
     }
   });
 

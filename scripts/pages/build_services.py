@@ -18,7 +18,7 @@ else changes.
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from build_site import (page, picture, PUBLIC_SERVICE_SLUGS, WEBSITE_ONLY_MODE,
+from build_site import (page, picture, SERVICE_REGISTRY, PUBLIC_SERVICE_SLUGS, WEBSITE_ONLY_MODE,
                         WEBSITE_SUBSERVICES)
 
 SCHEMA = '''<script type="application/ld+json">
@@ -65,83 +65,106 @@ def service_block(anchor, eyebrow, title, desc, items, image_name, image_alt, ic
 # (anchor, eyebrow, title, description, capabilities, image, folder, alt, icon,
 #  cta label, cta href)
 # All eight services now have a dedicated page; each CTA links straight to it.
-SERVICES = [
-    ("website-development", "01 · Build", "Website Development",
-     "Professional websites for businesses, companies and brands — from landing pages and portfolios to complete corporate websites.",
-     ["Corporate Websites", "Business Websites", "Landing Pages",
-      "Responsive Design", "SEO-ready Structure", "Performance Optimization"],
-     "website-development-workspace", "assets/images/services",
-     "Illustration representing a website development project interface",
-     "fa-solid fa-window-maximize",
-     "Explore Website Development", "service-website-development.html"),
+# ---------------------------------------------------------------------------
+# Landing-page overview sections.
+#
+# One section per PUBLIC category, built by walking SERVICE_REGISTRY, so the
+# name, the order and the dedicated-page destination are the registry's and
+# cannot drift from the desktop and mobile menus. Only the per-service detail
+# below (eyebrow verb, summary, bullets, artwork, icon) lives here.
+#
+# Each summary is condensed from that service's OWN dedicated page, not newly
+# invented wording. The two retained non-public pages (Mobile Applications,
+# Desktop Applications) deliberately have no entry: they are reachable from
+# the pages that describe them, never advertised here as separate services.
+# ---------------------------------------------------------------------------
+SERVICE_DETAIL = {
+    "website-development": (
+        "Launch",
+        "Responsive, scalable websites and online stores for businesses, brands and organisations &mdash; fast to load, easy to update, and structured so they can grow without a rebuild.",
+        ["Business and corporate websites", "Online stores and checkout",
+         "Content updates without a developer", "Built to grow without a rebuild"],
+        "website_development", "assets/images/services",
+        "Illustration of a website being built: a laptop and a monitor showing page layouts and code, with miniature figures working on them",
+        "fa-solid fa-window-maximize"),
+    "custom-software": (
+        "Build",
+        "When no off-the-shelf product fits the way you actually operate, the software is built around the process &mdash; not the process bent around the software.",
+        ["Operations and workflow systems", "Role-based access and approvals",
+         "Reporting built on your own data", "Web, mobile or desktop delivery"],
+        "custom_business_software", "assets/images/services",
+        "Illustration of software built to order: miniature builders arranging coloured blocks into a board on a desktop screen",
+        "fa-solid fa-code"),
+    "web-applications": (
+        "Run",
+        "Software your team opens in a browser to do the work of the business &mdash; record, check, approve, report &mdash; with Android for the people who are away from a desk.",
+        ["Dashboards and customer portals", "Internal operations and approvals",
+         "Android apps for work on site", "One record across web and mobile"],
+        "application_development", "assets/images/services",
+        "Illustration of an application development cycle: a phone screen, an app launching, a testing checklist and a developer at a desk linked in a loop",
+        "fa-solid fa-mobile-screen"),
+    "saas-products": (
+        "Productise",
+        "Software delivered as an ongoing online product: customers sign up, get their own account and data, and pay for continued access. We build these for clients &mdash; the product is yours.",
+        ["Sign-up and customer accounts", "Separate workspace per customer",
+         "Plans, billing and renewals", "Administration for the product owner"],
+        "saas_product_development", "assets/images/services",
+        "Illustration of a subscription software product: a tiered platform with a dashboard, user accounts and cloud services being connected by miniature figures",
+        "fa-solid fa-cubes"),
+    "ai-automation": (
+        "Automate",
+        "Most businesses lose hours a week to work nobody chose to do &mdash; copying details between systems, compiling the same report, answering the same question. This removes those hours.",
+        ["Workflow automation", "Document data extraction",
+         "Routine report generation", "Human review and approval steps"],
+        "ai_automation", "assets/images/services",
+        "Illustration of automated workflows: a humanoid robot at the centre of linked screens showing data moving between connected systems",
+        "fa-solid fa-robot"),
+    "integrations": (
+        "Connect",
+        "Most businesses do not need another system. They need the ones they already pay for to talk to each other &mdash; and the software they already depend on to stop holding them back.",
+        ["Connect the tools you already run", "Enter a record once, not twice",
+         "Scheduled imports and exports", "Improve software you already own"],
+        # Illustrative only. The artwork carries a readable AWS logo under
+        # "Cloud Adoption". AWS is already named in the DeepAbi technology
+        # stack, so it reads as a migration target, not an endorsement.
+        "integration_modernisation", "assets/images/services",
+        "Illustration of an IT modernisation sequence: discovery and analysis, strategy and planning, migration and re-architecture, then cloud adoption",
+        "fa-solid fa-diagram-project"),
+    "software-maintenance": (
+        "Sustain",
+        "Launch is the start. Browsers update, devices change, security issues surface and requirements move &mdash; hosting, updates and support are what keep software useful through all of it.",
+        ["Hosting, domains and certificates", "Dependency and security updates",
+         "Performance tuning as data grows", "Fixes for software others built"],
+        "cloud_maintenance", "assets/images/services",
+        "Illustration of cloud hosting and maintenance: miniature engineers servicing server racks cabled to a glowing cloud",
+        "fa-solid fa-cloud"),
+    "complete-it-services": (
+        "Partner",
+        "One partner for everything on this page, and for keeping it running afterwards. We scope the work, design it, build it, check it and then look after it &mdash; so you deal with one team rather than coordinating several.",
+        ["Single point of contact for IT", "Scoping, design and quality checks",
+         "Coordination across the services above", "Day-to-day running after launch"],
+        # Was services/landing_page, whose screen carries a "trusted by" row of
+        # real trademarks (Google, Microsoft, airbnb, HubSpot, Slack). On a
+        # DeepAbi service card that reads as a client or partner list.
+        "complete_it_services", "assets/images/services",
+        "Illustration of an end-to-end IT service: linked platforms for planning, design, build, testing and delivery, each with miniature figures at work",
+        "fa-solid fa-handshake-angle"),
+}
 
-    ("web-applications", "02 · Operate", "Web Applications",
-     "Browser-based applications that help a business manage information, customers and day-to-day operations from one place.",
-     ["Business Dashboards", "Client Portals", "Internal Systems",
-      "Database Integration", "Workflow Applications", "API Integration"],
-     "web_application_development", "assets/images/projects",
-     "Illustration representing a browser-based business application",
-     "fa-solid fa-table-columns",
-     "Explore Web Applications", "service-web-applications.html"),
+SERVICES = []
+for _i, _svc in enumerate([_s for _s in SERVICE_REGISTRY if _s.get("menu")], 1):
+    _d = SERVICE_DETAIL.get(_svc["slug"])
+    if not _d:
+        continue
+    _verb, _desc, _items, _img, _folder, _alt, _icon = _d
+    SERVICES.append((
+        _svc["slug"],
+        f"{_i:02d} \u00b7 {_verb}",
+        _svc["label"],
+        _desc, _items, _img, _folder, _alt, _icon,
+        f'Explore {_svc["label"]}', _svc["page"],
+    ))
 
-    ("mobile-applications", "03 · Reach", "Mobile Applications",
-     "Mobile applications built around a business service — for customers, for field teams, or for staff who work away from a desk.",
-     ["Android Applications", "iOS Applications", "Cross-platform Apps",
-      "Business Apps", "Customer Apps", "Backend Integration"],
-     "mobile_portrait", "assets/images/projects",
-     "Illustration of a business application shown on a mobile phone",
-     "fa-solid fa-mobile-screen",
-     "Explore Mobile Solutions", "service-mobile-applications.html"),
-
-    ("desktop-applications", "04 · Equip", "Desktop Applications",
-     "Software installed on the computers your team already uses, built for one job and able to work without a connection.",
-     ["Windows Applications", "Internal Business Tools", "Productivity Software",
-      "Data Management Tools", "Custom Workflows", "Offline/Hybrid Applications"],
-     "desktop", "assets/images/projects",
-     "Illustration of business software running on a desktop computer",
-     "fa-solid fa-desktop",
-     "Explore Desktop Software", "service-desktop-applications.html"),
-
-    ("custom-software", "05 · Tailor", "Custom Software",
-     "For processes no off-the-shelf product fits. Software designed around how your business actually works, rather than the other way round.",
-     ["Tailored Business Systems", "Custom Workflows", "Process Automation",
-      "Integration Solutions", "Operational Tools", "Scalable Architecture"],
-     "mission", "assets/images/about",
-     "Abstract illustration representing purpose-built software",
-     "fa-solid fa-code",
-     "Explore Custom Software", "service-custom-software.html"),
-
-    ("saas-products", "06 · Scale", "SaaS Products",
-     "Cloud-based products many customers can sign up for and use online, each with their own account and their own data kept separate.",
-     ["Cloud-based Platforms", "Subscription Systems", "Multi-user Applications",
-      "Secure Access", "Scalable Infrastructure", "Ongoing Product Development"],
-     "enterprise_website_framework", "assets/images/projects",
-     "Abstract illustration representing a cloud-based software platform",
-     "fa-solid fa-cloud",
-     "Explore SaaS Solutions", "service-saas-products.html"),
-
-    ("ai-automation", "07 · Automate", "AI &amp; Automation",
-     "Practical automation and AI applied to specific tasks — less retyping, less chasing, less copying between systems.",
-     ["AI-powered Workflows", "Business Automation", "AI Assistants",
-      "Intelligent Processing", "Repetitive Task Automation", "AI Integrations"],
-     "technology-stack-network", "assets/images/technology",
-     "Illustration of connected systems representing automated workflows",
-     "fa-solid fa-robot",
-     "Explore AI Solutions", "service-ai-automation.html"),
-
-    ("software-maintenance", "08 · Sustain", "Software Maintenance",
-     "Software stays useful only if it keeps up. Ongoing support, fixes and improvements for websites and applications alike.",
-     ["Software Updates", "Bug Fixing", "Performance Optimization",
-      "Security Improvements", "Feature Enhancements", "Ongoing Technical Support"],
-     "website_maintenance", "assets/images/services",
-     "Illustration representing ongoing software maintenance and monitoring",
-     "fa-solid fa-screwdriver-wrench",
-     "Explore Maintenance Services", "service-software-maintenance.html"),
-]
-
-# Only services marked public in the SERVICE_REGISTRY are rendered here.
-# The hidden ones keep their full data in SERVICES above, untouched, ready
-# to reappear the moment their registry flag is set back to True.
 VISIBLE = [row for row in SERVICES if row[0] in PUBLIC_SERVICE_SLUGS]
 
 blocks = "\n".join(
@@ -154,9 +177,10 @@ quicknav = "\n".join(
     f'        <a href="#{anchor}">{title}</a>' for anchor, _e, title, *_rest in VISIBLE)
 
 # A pill row of one is noise, so it only renders with more than one service.
-quicknav_block = (
-    '      <div class="service-quicknav" data-reveal>\n' + quicknav + '\n      </div>'
-    if len(VISIBLE) > 1 else "")
+# The pill row of service names is gone: the hero now carries exactly the same
+# eight links directly above it, so this repeated the list twice on one screen.
+# `quicknav` is left defined in case the row is ever wanted back.
+quicknav_block = ""
 
 # In website-only mode the page would otherwise carry a single block of
 # content. The website sub-offerings are summarised here as compact cards
@@ -198,17 +222,19 @@ if WEBSITE_ONLY_MODE:
                 "page and portfolio websites, with ongoing maintenance, SEO and performance "
                 "optimization.")
 else:
-    hero_h1 = "Everything you need for a high-performing digital presence"
-    hero_lede = ("Eight focused service lines covering the full lifecycle of your website or "
-                 "product &mdash; from first pixel to long-term performance.")
-    hero_cta = "Explore Services"
-    cta_h2 = "Not sure which service fits?"
-    cta_p = ("Tell us about your project and we'll recommend the right starting point "
-             "&mdash; no obligation.")
-    seo_title = "Software Development Services in Chennai | DeepAbi Innovations"
-    seo_desc = ("Website development, web and mobile applications, custom software, SaaS, AI "
-                "automation and software maintenance \u2014 built around how your business "
-                "actually works.")
+    hero_h1 = "Build new systems. Connect what you run. Keep it working."
+    hero_lede = ("Five areas of work covering the whole life of a business system &mdash; "
+                 "automating the repetitive parts, building what no tool fits, connecting "
+                 "the tools you already have, and supporting all of it after launch.")
+    hero_cta = "Explore Solutions"
+    cta_h2 = "Not sure which of these fits?"
+    cta_p = ("Describe the problem rather than the solution &mdash; what gets retyped, what "
+             "breaks, or what takes too long. We'll tell you which of these applies, or if "
+             "none does.")
+    seo_title = "Software &amp; Web Development Services in Chennai | DeepAbi"
+    seo_desc = ("Websites and e-commerce, custom business software, web and Android apps, "
+                "SaaS, AI automation, system integration, and cloud hosting with ongoing "
+                "maintenance.")
 
 # ---------------------------------------------------------------------------
 # Services hero illustration: visibility follows the service configuration.
@@ -226,7 +252,15 @@ else:
 # exactly, and the illustration returns on its own as soon as more than one
 # service is public. The flag is derived, not hand-set, so it cannot drift out
 # of step with SERVICE_REGISTRY.
-SHOW_SERVICES_HERO_ILLUSTRATION = not WEBSITE_ONLY_MODE
+# Held off for a second reason now. The artwork names the OLD eight service
+# lines as text baked into the image - including Mobile Applications, Desktop
+# Applications and SaaS Products, which are no longer presented as top-level
+# services, and omitting Integrations & Modernisation, which is. Showing it
+# would advertise a service list the rest of the page contradicts. The asset,
+# all four formats and the picture() call below are preserved untouched; this
+# returns to a derived flag once replacement artwork naming the five groups is
+# supplied. See the asset list in the delivery notes.
+SHOW_SERVICES_HERO_ILLUSTRATION = False
 
 SERVICES_HERO_ILLUSTRATION = picture(
     "services-hero-illustration",
@@ -247,26 +281,72 @@ else:
     services_hero_visual = ""
     services_hero_grid_class = "container services-hero-grid services-hero-text-only"
 
+# ---------------------------------------------------------------------------
+# Hero service list.
+#
+# Built from SERVICES itself, so the names, anchors and wording are whatever
+# the page actually renders further down - never a list typed out separately
+# that can drift from the sections it points at. Each entry's slug is already
+# the id of its section, so the links cannot point at an anchor that is not
+# there.
+#
+# The blurb is the real description shortened to its opening clause: the full
+# paragraph belongs in the section, not in a hero chip.
+# ---------------------------------------------------------------------------
+def _hero_blurb(desc, limit=86):
+    """First clause of the real description, cut on a boundary, never mid-word."""
+    for mark in (" \u2014 ", ". "):
+        head = desc.split(mark)[0]
+        if len(head) <= limit:
+            return head.rstrip(" .,")
+    head = desc[:limit]
+    return head[:head.rfind(" ")].rstrip(" .,") + "\u2026"
+
+
+def hero_service_items():
+    rows = []
+    for svc in SERVICES:
+        slug, _eyebrow, title, desc, _feats, _img, _folder, _alt, icon = svc[:9]
+        # Name only. One-line descriptions were truncating mid-phrase, and the
+        # full explanation is in the section each link points at.
+        rows.append(
+            f'        <li><a class="sv-chip" href="#{slug}">'
+            f'<i class="{icon}" aria-hidden="true"></i>'
+            f'<span class="sv-chip-name">{title}</span></a></li>')
+    return "\n".join(rows)
+
+
+hero_services_html = hero_service_items()
+
+
 body = f'''
-  <div class="page-header page-header-gradient services-hero">
+  <div class="page-header services-hero sv-hero">
     <div class="hero-bg" aria-hidden="true">
       <div class="mesh-blob blob-1"></div>
       <div class="mesh-blob blob-2"></div>
     </div>
-    <div class="{services_hero_grid_class}">
-      <div>
-        <span class="eyebrow gold">Our Services</span>
-        <h1>{hero_h1}</h1>
-        <p>{hero_lede}</p>
-        <div class="services-hero-actions">
-          <a href="contact.html" class="btn btn-accent btn-lg">Start Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-          <a href="#website-development" class="btn btn-secondary btn-lg services-hero-btn-outline">{hero_cta}</a>
-        </div>
+    <div class="container sv-hero-inner">
+      <h1>Software, AI &amp; support. Built around your business.</h1>
+      <p>Build new systems, connect your tools and keep your software working.</p>
+      <div class="sv-hero-actions">
+        <a href="contact.html" class="btn btn-accent btn-lg">Discuss Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
-{services_hero_visual}    </div>
+    </div>
+    <div class="sv-hero-art">
+      {picture("deepabi-services-art-transparent",
+               "Five connected software panels: a website, a business dashboard, an automation workflow, a mobile application and cloud health monitoring",
+               1920, 640, "assets/images/services", css_class="sv-hero-art-img", eager=True)}
+    </div>
+    <div class="container">
+      <nav class="sv-hero-nav" aria-label="Services on this page">
+        <ul class="sv-chips">
+{hero_services_html}
+        </ul>
+      </nav>
+    </div>
   </div>
 
-  <div class="section" style="padding-bottom:0;">
+  <div class="section" id="service-categories" style="padding-bottom:0;">
     <div class="container">
 {quicknav_block}
 {blocks}
