@@ -50,10 +50,12 @@ service_options = "\n".join(
     ['                <option value="" disabled selected>Select a service</option>'] +
     ['                <option>%s</option>' % o for o in _options])
 
-# Two contact cards state commitments that have not been confirmed: a
-# one-business-day response time and a free 30-minute scoping call. They are
-# held here rather than deleted, so restoring them is a one-line change once
-# the commitments are confirmed. While the flag is False the markup is simply
+# The response-time card states a commitment that has not been confirmed, so it
+# is held here rather than deleted; restoring it is a one-line change once the
+# commitment is confirmed. The former "Free Consultation - 30-minute scoping
+# call, no obligation" card has been removed outright rather than held, because
+# it advertised an offer DeepAbi has not confirmed; a neutral "Project
+# Enquiries" card below now occupies that slot and promises nothing. While the flag is False the markup is simply
 # not emitted - the info column is a stack of rows, so the remaining rows close
 # up and no empty space is left behind.
 SHOW_UNCONFIRMED_COMMITMENT_CARDS = False
@@ -62,10 +64,7 @@ UNCONFIRMED_COMMITMENT_CARDS = """          <div class="contact-info-row">
             <div class="ic"><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
             <div><h2 class="contact-info-title">Response Time</h2><p>Within 1 business day</p></div>
           </div>
-          <div class="contact-info-row">
-            <div class="ic"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
-            <div><h2 class="contact-info-title">Free Consultation</h2><p>30-minute scoping call, no obligation</p></div>
-          </div>"""
+"""
 
 unconfirmed_cards = UNCONFIRMED_COMMITMENT_CARDS if SHOW_UNCONFIRMED_COMMITMENT_CARDS else ""
 
@@ -146,7 +145,7 @@ body = f'''
         <div class="contact-info-card">
           <div class="contact-info-row">
             <div class="ic"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></div>
-            <div><h2 class="contact-info-title">Office</h2><p>Mogappair, Chennai - 37,<br>Tamil Nadu, India</p><p>Service areas: Mogappair East and West, Nolambur, Anna Nagar East, Anna Nagar West and Anna Nagar West Extension.</p><p><a class="inline-link" href="services.html">See everything we build, connect and support</a></p></div>
+            <div><h2 class="contact-info-title">Office</h2><p>Mogappair, Chennai - 37,<br>Tamil Nadu, India</p><p>This is where we are based. We take on projects from businesses across Chennai, elsewhere in India and overseas, worked remotely with agreed check-ins.</p><p><a class="inline-link" href="services.html">See everything we build, connect and support</a></p></div>
           </div>
           <div class="contact-info-row">
             <div class="ic"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
@@ -161,6 +160,10 @@ body = f'''
             <div><h2 class="contact-info-title">WhatsApp</h2><a href="{WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">Chat with us</a></div>
           </div>
 {unconfirmed_cards}
+          <div class="contact-info-row">
+            <div class="ic"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+            <div><h2 class="contact-info-title">Project Enquiries</h2><p>Tell us what the work involves and we will talk through scope, approach and what it would take.</p></div>
+          </div>
           <div class="contact-info-row">
             <div class="ic"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></div>
             <div>
@@ -220,7 +223,7 @@ page(
     filename="contact.html",
     active="contact",
     title="Contact DeepAbi Innovations | Software Company in Chennai",
-    description="Talk to DeepAbi about a website, online store, business software, app or automation project. Based in Mogappair, Chennai — free 30-minute consultation.",
+    description="Talk to DeepAbi about a website, store, business software, app or automation project. Based in Mogappair, Chennai; open to work across India and overseas.",
     extra_keywords="contact software company Chennai, website development enquiry Chennai, "
                    "software developers Mogappair, hire software developers Chennai",
     body=body,

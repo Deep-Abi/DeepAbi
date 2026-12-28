@@ -909,6 +909,17 @@
 /* Screenshot keeps its own ratio: width:100%, height:auto, no object-fit. */
 .featured-visual{position:relative;}
 .featured-visual img{border-radius:13px; position:relative; z-index:1;}
+/* The screenshot is a link to the live client site, matching the Projects
+   page case study. The anchor must not change the image's layout, so it is a
+   plain block that inherits the frame's radius. */
+.featured-visual-link{display:block; border-radius:inherit; overflow:hidden; position:relative; z-index:1;}
+.featured-visual-link img{transition:transform .5s var(--ease);}
+.featured-visual-link:hover img,
+.featured-visual-link:focus-visible img{transform:scale(1.03);}
+.featured-visual-link:focus-visible{outline:3px solid var(--cyan); outline-offset:3px;}
+.featured-title-link{color:inherit; text-decoration:none;}
+.featured-title-link:hover,
+.featured-title-link:focus-visible{color:var(--violet); text-decoration:underline;}
 
 /* Decorative badge on the screenshot's lower-left corner. Marked aria-hidden
    and positioned so it clears the image's content and the details column. */

@@ -3,7 +3,24 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from build_site import (page, picture, PUBLIC_SERVICE_SLUGS, WEBSITE_ONLY_MODE,
                         WEBSITE_SUBSERVICES)
+from build_site import buyer_questions
 from build_site import MISSION, MISSION_DETAIL, VISION_HEADLINE, VISION_DETAIL, TAGLINE_PRIMARY
+
+# Buyer questions for the home page. The home page introduces DeepAbi, so these
+# answer the questions a first-time visitor has about the company itself -
+# what it builds, where it is, what has actually been delivered, and how to
+# begin. Questions about choosing between services belong on the Services
+# page, and questions about a particular service on that service's page.
+BUYER_QUESTIONS = [
+  ('What does DeepAbi actually build?',
+   'Websites and online stores, custom business software, web, mobile and desktop applications, SaaS products, AI and process automation, and integrations between systems you already run. Support and maintenance can be scoped alongside any of it where you want that. The Services page sets out which of those answers which kind of problem.'),
+  ('Where is DeepAbi based, and do you take work from elsewhere?',
+   'We are based in Mogappair, Chennai. We work remotely and welcome enquiries from businesses across India and in the United States, United Kingdom, Australia, Canada, the United Arab Emirates and Singapore. We agree how to work together during the first conversations.'),
+  ('How much of the work shown on this site has been delivered?',
+   'One client website has been delivered and launched, and it is linked from the Projects page so you can look at the live site. Everything else presented on this site is labelled as a planned concept, and those labels are accurate &mdash; they illustrate how a system of that kind could work rather than something already built.'),
+  ('How does a project start?',
+   'A first conversation about what the work involves, then a written scope setting out what is included, what is not, and what it costs. Nothing is built before that is agreed. If the right next step turns out to be smaller than a project &mdash; a review, or a single fix &mdash; we will say so.'),
+]
 
 # Structured data lists only what is publicly offered, so the markup and the
 # visible page agree.
@@ -60,15 +77,9 @@ SCHEMA = '''<script type="application/ld+json">
   },
   "areaServed": [
     { "@type": "Place", "name": "Mogappair, Chennai" },
-    { "@type": "Place", "name": "Mogappair East, Chennai" },
-    { "@type": "Place", "name": "Mogappair West, Chennai" },
-    { "@type": "Place", "name": "Nolambur, Chennai" },
-    { "@type": "Place", "name": "Ambattur, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar East, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar West, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar West Extension, Chennai" },
-    { "@type": "City", "name": "Chennai" }
+    { "@type": "City", "name": "Chennai" },
+    { "@type": "AdministrativeArea", "name": "Tamil Nadu" },
+    { "@type": "Country", "name": "India" }
   ],
   "knowsAbout": __KNOWS_ABOUT__,
   "email": "hello@deepabi.com",
@@ -287,14 +298,14 @@ else:
     # Exactly two headline lines on desktop. "Built Around Your Business" is no
     # longer part of the <h1>: it is a separate, smaller supporting line below
     # it, carrying the gold-to-violet gradient and the typing reveal.
-    hero_heading_lines = ["AI Solutions &amp;", "Custom Software"]
+    hero_heading_lines = ["Software Built Around", "How Your Business Works"]
     hero_tagline = "Built Around Your Business"
     hero_eyebrow = "Welcome to DeepAbi"
-    hero_sub = "Websites, Android apps and AI automation for your business."
-    seo_title = "DeepAbi Innovations | Software, Web &amp; AI Company in Chennai"
-    seo_desc = ("Business websites and e-commerce, custom software, web and Android apps, "
-                "SaaS, AI automation and integrations — built and maintained in Chennai "
-                "by DeepAbi Innovations.")
+    hero_sub = "Websites, applications, SaaS, automation and ongoing support \u2014 built in Chennai, open to projects worldwide."
+    seo_title = "DeepAbi Innovations | Software, Web &amp; AI Development Company"
+    seo_desc = ("Websites, custom software, applications, SaaS products, automation and "
+                "integrations. Based in Mogappair, Chennai; open to projects across India "
+                "and overseas.")
 
 # Line 1 stays white; line 2 carries the ice-blue-to-cyan gradient.
 hero_heading_html = "\n          ".join(
@@ -339,6 +350,7 @@ MISSION_VISION_SECTION = f'''
 '''
 
 mission_vision_section = MISSION_VISION_SECTION if SHOW_HOME_MISSION_VISION else ""
+buyer_questions_section = buyer_questions(BUYER_QUESTIONS, alt=True)
 
 # ---------------------------------------------------------------------------
 # Section C: business problems we solve.
@@ -511,14 +523,21 @@ body = f'''
         <h2>Our Success Stories</h2>
         <p>A commercial website built around products and customer enquiries.</p>
       </div>
+      <!-- The featured story is the one delivered client project. It shows the
+           same screenshot as the Projects page case study and points at the
+           same destination that card uses - the live client site - so the two
+           pages never disagree about what this project is or where it goes. -->
       <div class="featured-project" data-reveal>
         <div class="featured-visual">
-          {picture("featured-cardsession-platform", "Screenshot of the commercial hardware and industrial supply website home page", 640, 446, "assets/images/projects")}
+          <a class="featured-visual-link" href="https://hmunique.com/" target="_blank" rel="noopener noreferrer"
+             aria-label="Visit the live HM Unique website, hmunique.com, in a new tab">
+            {picture("hmunique-live-site", "Screenshot of the HM Unique home page, showing the site header, navigation and the Electricals banner", 800, 550, "assets/images/projects")}
+          </a>
           <span class="featured-badge" aria-hidden="true"><i class="fa-solid fa-window-maximize"></i></span>
         </div>
         <div class="featured-copy">
           <span class="featured-kicker">Website Development</span>
-          <h3 class="featured-title">Commercial Hardware &amp; Industrial Supply</h3>
+          <h3 class="featured-title"><a class="featured-title-link" href="https://hmunique.com/" target="_blank" rel="noopener noreferrer">Commercial Hardware &amp; Industrial Supply</a></h3>
           <p class="featured-desc">A corporate website bringing product categories, business information and customer enquiries together.</p>
           <ul class="featured-list">
             <li><i class="fa-solid fa-check" aria-hidden="true"></i> Responsive design</li>
@@ -526,7 +545,8 @@ body = f'''
             <li><i class="fa-solid fa-check" aria-hidden="true"></i> Business information</li>
             <li><i class="fa-solid fa-check" aria-hidden="true"></i> Enquiry integration</li>
           </ul>
-          <a href="projects.html#delivered-client-work" class="btn btn-violet">View Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="https://hmunique.com/" class="btn btn-violet" target="_blank" rel="noopener noreferrer"
+             aria-label="View the project: visit the live HM Unique website in a new tab">View Project <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </div>
       </div>
     </div>
@@ -588,13 +608,13 @@ body = f'''
     </div>
   </section>
 
-{mission_vision_section}
+{mission_vision_section}{buyer_questions_section}
   <!-- ============ CTA ============ -->
   <section class="section section-cta-wrap">
     <div class="container">
       <div class="cta-section" data-reveal>
         <h2>Tell us what you want to build, automate or fix</h2>
-        <p>Describe the problem rather than the solution &mdash; what gets retyped, what breaks, or what takes too long. We work with businesses in Mogappair, Nolambur, Anna Nagar and across Chennai.</p>
+        <p>Describe the problem rather than the solution &mdash; what gets retyped, what breaks, or what takes too long. We are based in Mogappair, Chennai, and work with businesses there, elsewhere in India and overseas.</p>
         <a href="contact.html" class="btn btn-accent">Start Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
     </div>

@@ -20,6 +20,24 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from build_site import (page, picture, SERVICE_REGISTRY, PUBLIC_SERVICE_SLUGS, WEBSITE_ONLY_MODE,
                         WEBSITE_SUBSERVICES)
+from build_site import buyer_questions
+
+# Buyer questions for the Services page. This page exists to help a visitor
+# choose, so every question here is about telling the services apart or about
+# what to do when none of them is obviously right. Nothing here repeats a
+# question answered on an individual service page.
+BUYER_QUESTIONS = [
+  ('I am not sure which of these I need. What should I describe?',
+   'The problem, not the solution. What is being retyped between systems, what breaks regularly, what takes a person a day that should take an hour. That description places the work far more reliably than choosing a service name first.'),
+  ('What is the difference between a website and a web application?',
+   'A website presents the business so a visitor can understand it and get in touch. A web application is software people sign into and use to do their work &mdash; records, workflow, permissions, reporting. They are built differently and cost differently, and the distinction matters more than the fact both run in a browser.'),
+  ('Can more than one of these be part of the same project?',
+   'Often, yes &mdash; a store with an integration behind it, or an application with automation inside it. Where that makes sense, the parts are scoped together and each one identified, so they are planned against the same decisions rather than reconciled afterwards. Sometimes running them as separate pieces of work is the better call, and we will say so.'),
+  ('What if none of these fits what we need?',
+   'We will say so. Being told a problem is better solved by a tool you can buy, or by changing a process rather than building anything, is more useful than being sold the nearest-looking service.'),
+]
+buyer_questions_section = buyer_questions(
+    BUYER_QUESTIONS, heading="Choosing between these")
 
 SCHEMA = '''<script type="application/ld+json">
 {
@@ -231,10 +249,10 @@ else:
     cta_p = ("Describe the problem rather than the solution &mdash; what gets retyped, what "
              "breaks, or what takes too long. We'll tell you which of these applies, or if "
              "none does.")
-    seo_title = "Software &amp; Web Development Services in Chennai | DeepAbi"
-    seo_desc = ("Websites and e-commerce, custom business software, web and Android apps, "
-                "SaaS, AI automation, system integration, and cloud hosting with ongoing "
-                "maintenance.")
+    seo_title = "Software Development Services | DeepAbi Innovations"
+    seo_desc = ("Websites and e-commerce, custom software, apps, SaaS, AI automation, "
+                "system integration and ongoing IT support \u2014 and how to choose "
+                "between them.")
 
 # ---------------------------------------------------------------------------
 # Services hero illustration: visibility follows the service configuration.
@@ -326,8 +344,8 @@ body = f'''
       <div class="mesh-blob blob-2"></div>
     </div>
     <div class="container sv-hero-inner">
-      <h1>Software, AI &amp; support. Built around your business.</h1>
-      <p>Build new systems, connect your tools and keep your software working.</p>
+      <h1>Find the Service That Fits the Problem</h1>
+      <p>Each service below answers a different business problem. If you are not sure which applies, describe what is costing time and we will help you place it.</p>
       <div class="sv-hero-actions">
         <a href="contact.html" class="btn btn-accent btn-lg">Discuss Your Project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
@@ -353,7 +371,7 @@ body = f'''
     </div>
   </div>
 
-{website_offerings}  <div class="section">
+{website_offerings}{buyer_questions_section}  <div class="section">
     <div class="container">
       <div class="cta-section" data-reveal>
         <h2>{cta_h2}</h2>

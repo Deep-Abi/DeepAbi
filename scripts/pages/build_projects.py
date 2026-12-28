@@ -623,9 +623,9 @@ body = f'''
             <div><span>Website Type</span><strong>Commercial Business Website</strong></div>
             <div><span>Status</span><strong>Successfully Launched (2025)</strong></div>
           </div>
-          <div class="mini-review" style="margin-top:22px;">
-            <i class="fa-solid fa-quote-left" aria-hidden="true"></i> "Our new website finally reflects the scale of our business. Customers can browse our product categories and reach us directly, and enquiries have grown noticeably since launch." <span>&mdash; Business Owner, Commercial Hardware &amp; Industrial Supply Client</span>
-          </div>
+          <!-- Client testimonial withheld: the previous quote asserted that enquiries
+               had grown since launch, which is an outcome DeepAbi has not confirmed with
+               the client. Restore only the client's own approved wording. -->
         </div>
       </div>
     </div>

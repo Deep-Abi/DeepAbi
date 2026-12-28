@@ -78,6 +78,7 @@ pages = [
     ("service-integrations.html", "0.9", "monthly"),
     ("service-website-development.html", "0.9", "monthly"),
     ("service-software-maintenance.html", "0.9", "monthly"),
+    ("service-complete-it-services.html", "0.9", "monthly"),
     ("service-web-applications.html", "0.8", "monthly"),
     ("service-mobile-applications.html", "0.8", "monthly"),
     ("service-desktop-applications.html", "0.8", "monthly"),

@@ -49,7 +49,7 @@ from build_site import (page, picture, SITE_URL, is_service_public,
                         saas_audience, saas_transformation, saas_concepts,
                         im_audience, im_problems, im_products,
                         aa_audience, aa_problems, aa_products, aa_roles,
-                        cis_sections, cm_sections)
+                        cis_sections, cm_sections, buyer_questions)
 from service_data import BY_SLUG as SERVICE_FACTS
 
 CSS = '<link rel="stylesheet" href="css/pages/services.css">'
@@ -175,9 +175,9 @@ def schema(name, desc, slug):
   "provider": {{"@type": "Organization", "name": "DeepAbi Innovations", "url": "{SITE_URL}"}},
   "areaServed": [
     {{"@type": "Place", "name": "Mogappair, Chennai"}},
-    {{"@type": "Place", "name": "Ambattur, Chennai"}},
-    {{"@type": "Place", "name": "Anna Nagar, Chennai"}},
-    {{"@type": "City", "name": "Chennai"}}
+    {{"@type": "City", "name": "Chennai"}},
+    {{"@type": "AdministrativeArea", "name": "Tamil Nadu"}},
+    {{"@type": "Country", "name": "India"}}
   ]
 }}
 </script>
@@ -202,8 +202,8 @@ SERVICES = [
  "slug": "complete-it-services",
  "name": "Complete IT Services",
  "plain": "Complete IT Services",
- "h1": "One Partner for Everything IT",
- "lede": "Instead of hiring one firm to advise, another to build and a third to keep it running, this is a single working relationship that covers all of it \u2014 with one team accountable for the result.",
+ "h1": "Ongoing IT Support Within an Agreed Scope",
+ "lede": "A standing arrangement rather than a one-off project. We work alongside your internal team, or take agreed day-to-day responsibility for the systems your business runs on. What we own, what stays with you, and how work is raised are written down before the service starts.",
  "hero_img": ("complete_it_services", "assets/images/services",
  "Illustration of an end-to-end IT service: linked platforms for planning, design, build, testing and delivery, each with miniature figures at work", (480, 320)),
  "cta_primary": "Discuss a Partnership",
@@ -352,8 +352,8 @@ SERVICES = [
  ],
  "cta_h2": "Let\u2019s talk about your IT setup",
  "cta_p": "Tell us how your IT runs today \u2014 the systems, the suppliers and who looks after them \u2014 and we will set out how an ongoing partnership would work.",
- "seo_title": "Complete IT Services in Chennai | DeepAbi Innovations",
- "seo_desc": "One IT partner in Chennai for advice, scoping, design, development, integration and the day-to-day running of your business systems.",
+ "seo_title": "Managed IT Services &amp; Ongoing IT Support | DeepAbi",
+ "seo_desc": "An ongoing IT partnership \u2014 working alongside your internal team, or taking agreed day-to-day responsibility for the systems your business runs on.",
  "keywords": "complete IT services Chennai, IT partner Chennai, IT services company Chennai, managed IT services Chennai, technology partner for business",
 },
 {
@@ -478,8 +478,8 @@ SERVICES = [
  ],
  "cta_h2": "Tell us how the work happens today",
  "cta_p": "Describe the process you want to replace or improve. We will come back with a realistic scope and a sensible first phase.",
- "seo_title": "Web &amp; Android App Development in Chennai | DeepAbi",
- "seo_desc": "Web and Android application development in Chennai — dashboards, customer portals, booking and inventory systems, plus Android apps for staff working away from a desk.",
+ "seo_title": "Web Application Development | DeepAbi Innovations",
+ "seo_desc": "Browser-based business applications: customer portals, dashboards, booking and inventory systems, built to connect with the tools you already run.",
  "keywords": "web application development Chennai, Android app development Chennai, custom web application Chennai, business dashboard development, android business app development",
 },
 {
@@ -628,7 +628,7 @@ SERVICES = [
  "name": "Custom Software",
  "plain": "Custom Software",
  "h1": "Software Shaped Around How Your Business Works",
- "lede": "When no off-the-shelf product fits the way you actually operate, the software should be built around the process — not the process bent around the software.",
+ "lede": "When no off-the-shelf product fits the way you actually operate, the software should be built around the process — not the process bent around the software. This is custom business software, known in the UK as bespoke software: a system built for work that currently lives in spreadsheets, email threads and someone\u2019s head.",
  "hero_img": ("custom_business_software", "assets/images/services",
  "Illustration of software built to order: miniature builders arranging coloured blocks into a board on a desktop screen", (480, 320)),
  "cta_primary": "Discuss Your Requirement",
@@ -922,8 +922,8 @@ SERVICES = [
  "related_cols": 4,
  "cta_h2": "Describe the process you want to fix",
  "cta_p": "Tell us where the time goes today. We will map it with you and propose the smallest first phase that makes a real difference.",
- "seo_title": "Custom Software Development in Chennai | DeepAbi Innovations",
- "seo_desc": "Custom software development in Chennai — tailored business systems, workflow and approval tools, system integration and modernisation of existing software.",
+ "seo_title": "Custom &amp; Bespoke Business Software Development | DeepAbi",
+ "seo_desc": "Custom business software built around your process — workflow and approval tools, internal systems, and modernisation of software you already run.",
  "keywords": "custom software development Chennai, custom software company Chennai, bespoke software development Chennai, business system integration Chennai",
 },
 {
@@ -1044,8 +1044,8 @@ SERVICES = [
  "related_cols": 4,
  "cta_h2": "Tell us about the product you want to build",
  "cta_p": "Describe who would pay for it and what it does for them. We will help shape a first version worth putting in front of users.",
- "seo_title": "SaaS Product Development in Chennai | DeepAbi Innovations",
- "seo_desc": "SaaS product development in Chennai — MVPs, subscription and billing integration, workspaces, roles and admin tools, built for founders and businesses.",
+ "seo_title": "SaaS Product &amp; MVP Development | DeepAbi Innovations",
+ "seo_desc": "SaaS product development for founders and businesses: MVPs, multi-tenant workspaces, roles and admin, and subscription and billing integration.",
  "keywords": "SaaS development Chennai, SaaS application development Chennai, SaaS MVP development, subscription software development Chennai",
 },
 {
@@ -1236,7 +1236,7 @@ SERVICES = [
       "alt": "Mockup of a multi-company automation platform: reusable automation templates beside a company switcher and a workspace panel showing users, automations and monthly usage",
       "icon": "icons/multi_company_icon",
       "title": "Multi-company Automation Platform",
-      "desc": "Offer a proven workflow to several client businesses while keeping each company&rsquo;s data, users and rules separate.",
+      "desc": "Offer a repeatable workflow to several client businesses while keeping each company&rsquo;s data, users and rules separate.",
       "chips": [("fa-solid fa-layer-group", "Reusable templates"),
                 ("fa-solid fa-building", "Separate workspaces"),
                 ("fa-solid fa-chart-simple", "Usage overview")],
@@ -1279,8 +1279,8 @@ SERVICES = [
  ],
  "cta_h2": "Tell us which task eats the most time",
  "cta_p": "Name one job your team repeats every week. We will tell you whether it can be automated, how, and whether it is worth doing.",
- "seo_title": "AI &amp; Business Automation in Chennai | DeepAbi Innovations",
- "seo_desc": "Practical AI and business automation in Chennai — enquiry routing, document processing, data synchronisation and AI assistants on your own approved information.",
+ "seo_title": "AI &amp; Business Process Automation | DeepAbi Innovations",
+ "seo_desc": "Automate repeating work: enquiry routing, document processing, data synchronisation and AI-assisted checks, with people kept in control of decisions.",
  "keywords": "business automation Chennai, AI solutions Chennai, workflow automation Chennai, document processing automation, AI assistant development Chennai",
 },
 {
@@ -1436,8 +1436,8 @@ SERVICES = [
  "related_cols": 4,
  "cta_h2": "Tell us which systems need to talk",
  "cta_p": "Name the tools involved and what gets retyped between them. We will check what each one exposes and tell you what is realistically connectable.",
- "seo_title": "System Integration &amp; Modernisation in Chennai | DeepAbi",
- "seo_desc": "System integration and software modernisation in Chennai \u2014 connecting business tools, API integration, data migration and consolidation, and improving existing software.",
+ "seo_title": "System Integration &amp; Software Modernisation | DeepAbi",
+ "seo_desc": "Connect business systems, integrate APIs, migrate and consolidate data, and modernise software you already depend on.",
  "keywords": "system integration Chennai, API integration Chennai, software modernisation Chennai, data migration Chennai, legacy software upgrade Chennai",
 },
 {
@@ -1625,8 +1625,8 @@ SERVICES = [
  "related_cols": 4,
  "cta_h2": "Let\u2019s talk about your cloud setup",
  "cta_p": "Tell us what you run in the cloud today and who looks after it, and we will set out what ongoing maintenance would cover.",
- "seo_title": "Cloud Hosting &amp; Software Maintenance in Chennai | DeepAbi",
- "seo_desc": "Cloud hosting and software maintenance in Chennai — hosting and certificates, security updates, monitoring and backups, performance tuning and enhancements after launch.",
+ "seo_title": "Cloud Hosting &amp; Software Maintenance | DeepAbi Innovations",
+ "seo_desc": "Ongoing care for software that is already live: hosting and certificates, security updates, monitoring, backup checks and planned improvements.",
  "keywords": "cloud hosting Chennai, software maintenance Chennai, website maintenance Chennai, application support Chennai, website hosting and support Chennai",
 },
 ]
@@ -1693,15 +1693,21 @@ def build(s):
     _ad_audience = audience_architecture(s.get("ad_audience"), _ad_folder)
     _ad_examples = example_apps(s.get("ad_examples"), _ad_folder)
     _ad_problems = problem_solution_cards(s.get("ad_problems"), _ad_folder)
-    if _ad_audience or _sp_audience or _im_audience or _aa_audience:
+    # Pages with their own bespoke audience/problem sections suppress the
+    # shared blocks, or the headings render twice. _cis and _cm were missing
+    # here, which duplicated both headings on Cloud & Maintenance.
+    if _ad_audience or _sp_audience or _im_audience or _aa_audience or _cis or _cm:
         _who = ""
-    if _ad_problems or _sp_transformation or _im_problems or _aa_problems:
+    if _ad_problems or _sp_transformation or _im_problems or _aa_problems or _cis or _cm:
         _problems = ""
     # The planned-concept band. Only the Custom Software page carries one; the
     # helper returns "" for every other service, so nothing changes there.
     _concepts = concept_sections(
         s.get("concepts"), s.get("concepts_folder"),
         s.get("concepts_h2"), s.get("concepts_p"))
+    # Buyer questions: present only for the slugs in BUYER_QUESTIONS, so a
+    # service without a distinct practical concern gets no block at all.
+    _bq = buyer_questions(BUYER_QUESTIONS.get(s["slug"], []))
     _ongoing = ongoing_support(SUPPORT_LINE.get(
         s["slug"], "Software needs attention after launch, whatever it was built for."))
     # A page may express its process either as the standard icon track lower
@@ -1925,7 +1931,7 @@ def build(s):
     </div>
   </div>
 
-{_ongoing}  <div class="section">
+{_ongoing}{_bq}  <div class="section">
     <div class="container">
       <div class="cta-section" data-reveal>
         <h2>{s["cta_h2"]}</h2>
@@ -1952,6 +1958,72 @@ def build(s):
         noindex=not is_service_public(s["slug"]),
     )
 
+
+# ---------------------------------------------------------------------------
+# Buyer questions, per service page.
+#
+# Rules these answers follow, and must keep following:
+#   * No promise about an outcome, a ranking, a response time, an uptime
+#     figure or a price. Describe how the work is done, not what it achieves.
+#   * No claim of clients, offices or delivered projects outside what the
+#     Projects page already evidences.
+#   * Each page answers a concern that is distinct to it. A question that
+#     would read the same on three pages belongs on none of them.
+#   * No FAQPage structured data. These are page content.
+# A service absent from this table simply gets no question block.
+# ---------------------------------------------------------------------------
+BUYER_QUESTIONS = {
+ "custom-software": [
+  ("How is this different from buying off-the-shelf software?",
+   "A product is built around assumptions about how work is done. That fits when your process matches those assumptions and becomes expensive in workarounds when it does not. Custom software is worth considering when the mismatch is the problem &mdash; when the real process lives in spreadsheets, email threads and what one person remembers."),
+  ("We only have spreadsheets and email. Is that enough to start from?",
+   "Those are the specification. The columns people added, the files they keep separately and the steps they do by hand describe the process more accurately than a document written afterwards. Scoping usually starts by going through them."),
+  ("What happens to the data we already hold?",
+   "Where existing records need to move into the new system, that migration is assessed and scoped in its own right rather than left to the end &mdash; what moves, what is archived, and what has to be cleaned first. Not every project needs it. When one does, the existing data is usually messier than anyone expects."),
+  ("Are the concepts shown on this page working products?",
+   "No. The eight sections on this page are illustrative concepts that show how an interface for that kind of work could be organised. They are not launched products and not client deliveries. The one delivered client project on this site is on the Projects page."),
+ ],
+ "ai-automation": [
+  ("Will this replace the people doing the work now?",
+   "That is not how these are scoped. Automation handles the routine, repetitive part &mdash; the retyping, the routing, the status updates. AI helps interpret what came in. Decisions that matter stay with people, and a review step is built in where the outcome needs judgement."),
+  ("Do you need our data to train a model?",
+   "Usually not. Most of the work on this page is rules applied to information you already receive, with a language model used only to read or classify it where that genuinely helps. Whether anything is trained, and on what, is a decision made explicitly during scoping rather than assumed."),
+  ("What happens when the automation gets something wrong?",
+   "Scoping covers the failure case as well as the normal one: what the system does when it cannot decide, who is told, and where the request goes instead. An automation without a defined fallback moves a problem rather than solving it."),
+ ],
+ "integrations": [
+  ("Do we have to replace the systems we already run?",
+   "Often not. Integration work connects what you already use so information moves between those systems instead of being retyped, and for most systems that is enough. Whether one can stay depends on its condition and what it allows: software that cannot expose its data, or is no longer supported, may need replacing. That is assessed before the work is quoted."),
+  ("What if a system has no API?",
+   "That is common with older software, and it changes the approach rather than ruling the work out. Scheduled file exchange, database-level access or a scripted export are all routes. Which is appropriate depends on what the system allows and how current the data has to be, so it is assessed before the work is quoted."),
+  ("Who looks after the connection once it is running?",
+   "A connection is not a one-off build, so who watches it is decided before it goes live. That means agreeing what counts as a failure, how it is noticed, who is told and how quickly it is looked at. Those terms sit in a support arrangement rather than being left to whoever notices first."),
+ ],
+ "saas-products": [
+  ("What is the difference between an MVP and a first release?",
+   "An MVP exists to test whether the problem and the proposed solution match, with the smallest build that answers that honestly. A first release is built to be used continuously and has to account for accounts, billing, support and the cost of changing things later. Deciding which one you are building, and saying so, avoids a first release that was quietly scoped as a prototype."),
+  ("How do you handle multiple customers on one platform?",
+   "Keeping each customer's data separated is an architectural decision taken at the start, not a feature added later, because changing it afterwards touches everything. The approach is set out during scoping along with what it means for onboarding and for support."),
+  ("Are the products shown on this page live services?",
+   "No. They are design concepts, included to show how a product of that kind can be structured and what decisions it forces early. Nothing on this page is a running service or work delivered for a client. The one project DeepAbi has delivered and launched is on the Projects page."),
+ ],
+ "complete-it-services": [
+  ("Is this the same as hiring staff or using contractors?",
+   "No. It is a standing arrangement for defined day-to-day responsibilities, which are written down before the service starts. We work alongside an internal team or take agreed areas on, but the scope is the agreement rather than a number of hours or seats."),
+  ("What is inside the scope, and what is not?",
+   "That is settled in writing at the outset and is specific to the arrangement &mdash; which systems are covered, which requests are handled, and what is treated as a separate project. Anything outside the agreed scope is quoted as its own piece of work rather than absorbed quietly."),
+  ("Do you provide round-the-clock cover?",
+   "Not as a blanket offer. Coverage hours and how urgent issues are handled are agreed per arrangement, because committing to cover that has not been staffed and tested is a promise that fails exactly when it matters."),
+ ],
+ "software-maintenance": [
+  ("What does maintenance cover, and what is charged separately?",
+   "It covers fixes, dependency and security updates, performance work and small improvements. Larger pieces of work &mdash; a new module, a redesign, a significant change in how something behaves &mdash; are scoped and quoted on their own, so routine upkeep and new development do not get confused with each other."),
+  ("Do you offer monitoring and an uptime guarantee?",
+   "Monitoring is set up where it is useful and is part of what gets agreed. An uptime figure is not offered as a blanket guarantee: it depends on the hosting, the application and what has actually been provisioned, so stating a number before any of that is known would be meaningless."),
+  ("Can you take over software somebody else built?",
+   "Often, yes, but it starts with reading the code, dependencies and deployment setup rather than with a quote. What that review finds decides whether the sensible next step is maintenance, targeted repair work or a staged replacement."),
+ ],
+}
 
 SUPPORT_LINE = {
  "ai-automation": "An automation is only useful while it keeps running: the systems it touches change, and the rules it follows need revisiting as the business does.",

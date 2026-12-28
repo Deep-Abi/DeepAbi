@@ -1425,3 +1425,52 @@ body.hero-dark #navbar:not(.scrolled) .nav-links .mega a{color:var(--text);}
 @media (prefers-reduced-motion: reduce){
   .aud-chip.has-ico{transition:none;}
 }
+
+/* ---- Buyer questions (.bq-*) ------------------------------------------
+   A compact question-and-answer block, used on the pages where a buyer has a
+   distinct practical concern. Two columns on desktop, one on mobile. The
+   answers are static text, not an accordion, so nothing can be clipped and
+   nothing depends on JavaScript. Tokens only - no new colours. */
+.bq-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  /* stretch, not start: two cards side by side in the same row read as a pair,
+     and a 20-30px height stagger between them looks like a mistake rather
+     than a choice. The cards hold only a heading and a short paragraph, so
+     matching heights costs nothing. */
+  align-items:stretch;
+}
+.bq-item{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);
+  padding:22px 24px;
+  min-width:0;
+}
+.bq-q{
+  margin:0 0 8px;
+  font-size:1.0625rem;
+  line-height:1.4;
+  color:var(--navy);
+  font-weight:700;
+}
+.bq-a{
+  margin:0;
+  font-size:0.9375rem;
+  line-height:1.65;
+  color:var(--text-secondary);
+}
+.bq-close{
+  margin:26px auto 0;
+  max-width:760px;
+  text-align:center;
+  font-size:0.9375rem;
+  line-height:1.65;
+  color:var(--text-secondary);
+}
+@media (max-width:860px){
+  .bq-grid{grid-template-columns:1fr;gap:14px;}
+  .bq-item{padding:18px 18px;}
+}

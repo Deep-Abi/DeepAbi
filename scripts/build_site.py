@@ -66,7 +66,6 @@ SEO_KEYWORDS_ALL = (
     "business automation Chennai, system integration Chennai, "
     "cloud hosting and software maintenance Chennai, "
     "software development company in Mogappair, website development company in Mogappair, "
-    "software company Ambattur, software company Anna Nagar, "
     "DeepAbi Innovations, DeepAbi"
 )
 
@@ -74,11 +73,11 @@ SEO_KEYWORDS_ALL = (
 # that are not public: custom software, application / web / mobile / desktop
 # development, SaaS, AI and business automation, software maintenance, and the
 # two generic "software development/company" descriptors. "software company
-# Ambattur" and "software company Anna Nagar" went with them because their
-# service wording advertised software development; they were deliberately NOT
-# reworded to say "website", since that would be retargeting rather than
-# aligning. Locality signal is unaffected - it lives in areaServed, the footer
-# and the meta descriptions.
+# Ambattur" and "software company Anna Nagar" have since been dropped from both
+# lists: DeepAbi is based in Mogappair, Chennai and those entries claimed a
+# presence in other suburbs that nothing on the site supports. Locality signal
+# lives in the real address, in areaServed and in the meta descriptions, which
+# all name Mogappair, Chennai.
 SEO_KEYWORDS_WEBSITE_ONLY = (
     "website development company in Chennai, "
     "website development company in Mogappair, "
@@ -2015,6 +2014,48 @@ def problems_addressed(use_cases, heading="Problems this addresses",
 '''
 
 
+
+def buyer_questions(items, heading="Questions buyers usually ask",
+                    lede="", closing="", alt=False):
+    """A compact block of plain question-and-answer pairs.
+
+    Static markup, not an accordion: the answers are short enough that hiding
+    them behind a control would add interaction without saving space, and
+    leaving them in the document means they are readable with JavaScript off
+    and legible to answer engines that read the page rather than operate it.
+
+    `items` is a list of (question, answer) pairs. Both are plain HTML. No
+    FAQPage structured data is emitted - these are page content, and marking
+    them up as an FAQ makes a rich-result claim nobody has asked for.
+
+    Answers must stay promise-free: say how DeepAbi works, not what a result
+    will be. Each page gets its own questions; see the per-page tables in the
+    builders rather than adding a shared default here.
+    """
+    if not items:
+        return ""
+    rows = "\n        ".join(
+        f'''<div class="bq-item" data-reveal>
+          <h3 class="bq-q">{q}</h3>
+          <p class="bq-a">{a}</p>
+        </div>''' for q, a in items)
+    lede_html = f'\n        <p style="margin:0 auto;">{lede}</p>' if lede else ""
+    close_html = (f'\n      <p class="bq-close" data-reveal>{closing}</p>'
+                  if closing else "")
+    band = " section-alt" if alt else ""
+    return f'''  <div class="section{band} bq-section">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <h2>{heading}</h2>{lede_html}
+      </div>
+      <div class="bq-grid">
+        {rows}
+      </div>{close_html}
+    </div>
+  </div>
+'''
+
+
 def ongoing_support(line):
     """The same commitment on every service page, with one service-specific
     opening sentence. Deliberately states that coverage and response times are
@@ -2338,7 +2379,7 @@ def footer(show_mission=True):
             <img src="assets/images/logos_icons/web/logo-plate.png" alt="DeepAbi Innovations" width="288" height="132">
           </picture>
         </div>
-        <p>{TAGLINE_PRIMARY}. Based in Mogappair, DeepAbi Innovations {FOOTER_BUILDS} for businesses across Ambattur, Anna Nagar and Chennai.</p>
+        <p>{TAGLINE_PRIMARY}. Based in Mogappair, Chennai, DeepAbi Innovations {FOOTER_BUILDS} for businesses in Chennai, elsewhere in India and overseas.</p>
         <div class="footer-social">
           <a href="https://www.instagram.com/deepabi_innovations/" target="_blank" rel="noopener noreferrer" aria-label="DeepAbi Innovations on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
           <a href="https://www.facebook.com/profile.php?id=61593491164948" target="_blank" rel="noopener noreferrer" aria-label="DeepAbi Innovations on Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>

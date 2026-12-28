@@ -74,8 +74,8 @@ CURRENT_STAGE_WITH_CLAIM = ("Building our foundation — delivering websites, we
                             "maintenance, and SEO for early clients with hands-on attention to "
                             "every project.")
 CURRENT_STAGE_NEUTRAL = ("Building our foundation — focused on website development, with the "
-                         "maintenance, SEO and performance work that keeps sites earning their "
-                         "place after launch.")
+                         "maintenance and performance work that keeps sites working well "
+                         "after launch.")
 current_stage_text = (CURRENT_STAGE_WITH_CLAIM if SHOW_UNCONFIRMED_CURRENT_STAGE_CLAIM
                       else CURRENT_STAGE_NEUTRAL)
 
@@ -331,7 +331,7 @@ body = f'''
       </div>
       <div class="grid-3" data-reveal>
         <div class="card"><div class="card-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></div><h3>Direct Communication</h3><p>You work directly with the people building your project — no account-manager layers.</p></div>
-        <div class="card"><div class="card-icon"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div><h3>Honest Pricing</h3><p>Clear scope and pricing upfront, with no hidden costs added later.</p></div>
+        <div class="card"><div class="card-icon"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div><h3>Clear Pricing</h3><p>Scope and pricing are agreed in writing before work begins, and changes are quoted separately rather than absorbed.</p></div>
         <div class="card"><div class="card-icon"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></div><h3>Built to Evolve</h3><p>We build systems that are easy to extend as your business changes.</p></div>
       </div>
     </div>
@@ -355,7 +355,7 @@ body = f'''
 page(
     filename="about.html",
     active="about",
-    title="About DeepAbi Innovations | Software Company in Chennai",
+    title="About DeepAbi Innovations | Software Development Company",
     description="The mission, values and project journey behind DeepAbi Innovations — a Chennai company building websites, e-commerce, business software, apps and AI automation.",
     extra_keywords="about DeepAbi Innovations, software company Chennai about us, "
                    "how we work software development Chennai, Chennai software development process",

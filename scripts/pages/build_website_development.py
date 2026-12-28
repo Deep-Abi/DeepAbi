@@ -21,7 +21,25 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from build_site import page, picture, WEBSITE_ONLY_MODE
-from build_site import audience_showcase, problem_outcome_cards, ongoing_support
+from build_site import audience_showcase, problem_outcome_cards, ongoing_support, buyer_questions
+
+# Buyer questions for the Website Development page. These answer concerns
+# specific to a website or store build - where the store scope begins, what
+# the search-engine groundwork does and does not settle, what accessible by
+# design covers, and how updates work after launch. None of them promises an
+# outcome, a ranking or a conformance level.
+BUYER_QUESTIONS = [
+  ('Is an online store part of a website project, or separate?',
+   'It is a separate scope. A brochure or corporate site presents the business; a store adds a catalogue, cart, checkout, payment integration and stock and order handling. Which of those a project includes is agreed during scoping, so the work is quoted for what you actually need.'),
+  ('Will the site be ready for search engines?',
+   'The structural groundwork is part of every build: semantic HTML, a proper heading hierarchy, clean titles and descriptions, and a sitemap. That is what lets a search engine read the site correctly. Where a page then ranks also depends on how competitive those searches are, how established the site already is, and what you publish over time &mdash; none of which a build can settle on its own.'),
+  ('What does &ldquo;accessible by design&rdquo; mean in practice here?',
+   'Keyboard navigation, colour contrast and screen-reader support are handled as standard build practice rather than added afterwards. If your organisation has to meet a formal conformance standard, say so during scoping: that is a defined piece of work with its own testing, not something a general build can be assumed to cover.'),
+  ('How does the site get updated after launch?',
+   'That is settled during scoping, because it changes what gets built. Some sites are handed over with an editor so your team can change text and images; others are simpler to keep as a fixed build with changes handled by us. Either way, fixes, dependency and security updates and small improvements fall under a maintenance arrangement, and larger changes are quoted on their own.'),
+]
+buyer_questions_section = buyer_questions(
+    BUYER_QUESTIONS, heading="Questions we are asked about website projects")
 from service_data import BY_SLUG as SERVICE_FACTS
 
 SCHEMA = '''<script type="application/ld+json">
@@ -34,15 +52,9 @@ SCHEMA = '''<script type="application/ld+json">
   "provider": {"@type": "Organization", "name": "DeepAbi Innovations", "url": "https://www.deepabi.com"},
   "areaServed": [
     { "@type": "Place", "name": "Mogappair, Chennai" },
-    { "@type": "Place", "name": "Mogappair East, Chennai" },
-    { "@type": "Place", "name": "Mogappair West, Chennai" },
-    { "@type": "Place", "name": "Nolambur, Chennai" },
-    { "@type": "Place", "name": "Ambattur, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar East, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar West, Chennai" },
-    { "@type": "Place", "name": "Anna Nagar West Extension, Chennai" },
-    { "@type": "City", "name": "Chennai" }
+    { "@type": "City", "name": "Chennai" },
+    { "@type": "AdministrativeArea", "name": "Tamil Nadu" },
+    { "@type": "Country", "name": "India" }
   ]
 }
 </script>
@@ -282,14 +294,14 @@ body = f'''
           <span aria-current="page">Website Development</span>
         </nav>
         <span class="eyebrow gold">Website Development</span>
-        <h1>Professional Websites Built for Business Growth</h1>
+        <h1>Websites Built to Be Found, Used and Trusted</h1>
         <!-- The lede was one long paragraph that ran to nine lines on a phone
              and buried the service areas at the end of it. Split in two: the
              offer reads as a short scannable sentence, and the locations keep
              their exact wording on a quieter line below, so the local SEO
              signal survives without dominating the hero. -->
-        <p>DeepAbi builds responsive, scalable websites for businesses, brands and organizations &mdash; fast to load, easy to update, and architected so they can grow without a rebuild.</p>
-        <p class="wd-hero-local"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>We build websites for businesses in Mogappair East and West, Nolambur, and Anna Nagar East, West and West Extension.</p>
+        <p>A business website has to load quickly, be straightforward to use, and make the next step obvious. We build responsive sites and online stores on clean, standards-based foundations &mdash; semantic structure, accessible markup, efficient images and sensible metadata &mdash; so the site is technically sound from the first visit.</p>
+        <p class="wd-hero-local"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Based in Mogappair, Chennai &mdash; building websites for businesses there, elsewhere in India and overseas.</p>
         <ul class="wd-highlights">
           {_highlights}
         </ul>
@@ -322,7 +334,7 @@ body = f'''
 
       {service_block(
         "ecommerce", "02 · Sell", "E-commerce &amp; Online Stores",
-        "A catalogue customers can browse, a cart they can trust and a checkout that does not lose them on the last step — with the stock, orders and payments behind it joined up rather than tracked by hand.",
+        "A catalogue customers can browse, a cart they can trust and a checkout that does not lose them on the last step \u2014 with the stock, orders and payments behind it joined up rather than tracked by hand. Which of the capabilities below your store needs is agreed during scoping.",
         ["Product Catalogue &amp; Categories", "Cart &amp; Checkout Flow", "Payment Gateway Integration",
          "Stock and Order Management", "Shipping, Tax &amp; Invoice Setup", "Mobile-First Buying Journey"],
         "wd_ecommerce_online_stores",
@@ -416,8 +428,8 @@ body = f'''
       <div class="grid-4" data-reveal>
         <div class="card"><div class="card-icon"><i class="fa-solid fa-gauge-high"></i></div><h3>Built for Speed</h3><p>Performance budgets are set before a single line of code is written.</p></div>
         <div class="card"><div class="card-icon"><i class="fa-solid fa-mobile-screen"></i></div><h3>Responsive by Default</h3><p>Every page is designed and tested across desktop, tablet, and mobile.</p></div>
-        <div class="card"><div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div><h3>SEO-Ready Structure</h3><p>Semantic HTML and clean metadata from day one, not retrofitted later.</p></div>
-        <div class="card"><div class="card-icon"><i class="fa-solid fa-universal-access"></i></div><h3>Accessible by Design</h3><p>Keyboard navigation, contrast, and screen-reader support are part of the build, not an afterthought.</p></div>
+        <div class="card"><div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div><h3>SEO-Ready Structure</h3><p>Semantic HTML, a proper heading hierarchy, clean metadata and a sitemap from day one &mdash; the groundwork a search engine needs to read the site.</p></div>
+        <div class="card"><div class="card-icon"><i class="fa-solid fa-universal-access"></i></div><h3>Accessible by Design</h3><p>Keyboard navigation, colour contrast and screen-reader support are built in as standard practice rather than added afterwards.</p></div>
       </div>
     </div>
   </div>
@@ -472,7 +484,7 @@ body = f'''
     </div>
   </section>
 
-{_ongoing}  <div class="section">
+{_ongoing}{buyer_questions_section}  <div class="section">
     <div class="container">
       <div class="cta-section" data-reveal>
         <h2>Ready to start your website project?</h2>
@@ -486,8 +498,8 @@ body = f'''
 page(
     filename="service-website-development.html",
     active="services",
-    title="Website Development &amp; E-commerce in Chennai | DeepAbi",
-    description="Business, corporate, landing page and portfolio websites plus e-commerce stores in Chennai — responsive, fast and built to turn visitors into enquiries and orders.",
+    title="Business Website &amp; E-commerce Development | DeepAbi",
+    description="Business, corporate and portfolio websites plus e-commerce stores — built responsive and fast, with the structure search engines and customers both need.",
     extra_keywords="website development company in Chennai, ecommerce website development Chennai, "
                    "online store development Chennai, website developers Chennai, "
                    "corporate website development Chennai, business website development Chennai",
