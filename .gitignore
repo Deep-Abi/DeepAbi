@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------
+# DeepAbi Innovations - repository ignore rules
+#
+# Scope: generated output and local working files. Nothing here deletes or
+# untracks anything. A file that is ALREADY tracked by Git keeps being tracked
+# even after it is listed below - Git only applies these rules to files it is
+# not already following. See the note at the bottom.
+# ---------------------------------------------------------------------------
+
+# --- Generated deployment output -------------------------------------------
+# dist/ is rebuilt from source by `python3 scripts/build.py` on every deploy,
+# so committing it would mean reviewing thousands of lines of machine output
+# and would let the repository and the deployed site drift apart. Cloudflare
+# Pages runs the build itself and serves what the build produces.
+dist/
+
+# --- Local working files ----------------------------------------------------
+# Screenshots, render captures and scratch exports made while working on the
+# site. They are large, numerous, and are not inputs to the build.
+Claude outputs/
+reports/
+*.zip
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node, if tooling is ever added -----------------------------------------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- Editors and operating systems ------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Secrets and local configuration ----------------------------------------
+# Nothing in this project needs credentials today. These lines exist so that a
+# future .env or key file cannot be committed by accident.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.wrangler/
+.cloudflare/
+
+# --- Deliberately NOT ignored -----------------------------------------------
+# scripts/        the builders and build.py ARE the source of the site
+# docs/           project documentation belongs in the repository
+# assets/         includes source and master artwork; the build decides what
+#                 ships, so keeping it versioned costs nothing at deploy time
+# *.ps1           the asset-cleanup scripts are project tooling
+# *.md, LICENSE   project records
+#
+# Already-tracked files: if "Claude outputs/" or "reports/" are already in the
+# index, this file will not untrack them. To stop tracking them while leaving
+# every file on disk untouched:
+#     git rm -r --cached "Claude outputs" reports
+#     git commit -m "Stop tracking local working folders"
+# That rewrites no history and deletes nothing from the working tree.
